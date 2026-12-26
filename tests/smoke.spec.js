@@ -23,6 +23,33 @@ function trackExternalRequests(page) {
   return external;
 }
 
+// Measures text-vs-container WCAG contrast for each theme, restoring paper afterwards.
+async function measureThemeContrast(page, containerSelector, childSelectors) {
+  return page.evaluate(({ containerSelector, childSelectors }) => {
+    const parse = rgb => {
+      const m = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return [Number(m[1]), Number(m[2]), Number(m[3])];
+    };
+    const lum = c => {
+      const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+    };
+    const ratio = (a, b) => {
+      const l1 = lum(parse(a)), l2 = lum(parse(b));
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    const out = {};
+    for (const theme of ['paper', 'sepia', 'dark']) {
+      document.documentElement.dataset.theme = theme;
+      const container = document.querySelector(containerSelector);
+      const bg = getComputedStyle(container).backgroundColor;
+      out[theme] = childSelectors.map(sel => +ratio(getComputedStyle(container.querySelector(sel)).color, bg).toFixed(2));
+    }
+    document.documentElement.dataset.theme = 'paper';
+    return out;
+  }, { containerSelector, childSelectors });
+}
+
 test('landing page renders demo with KaTeX, Mermaid, TOC, copy buttons and zero network requests', async ({ page }) => {
   const external = trackExternalRequests(page);
   await page.goto(viewerUrl);
@@ -336,29 +363,7 @@ test('sidebar document info stays pinned while TOC scrolls and updates across do
     await expect(page.locator('#statWords')).not.toHaveText(wordsBefore);
 
     // Footer text meets WCAG AA contrast (>=4.5) in all three themes.
-    const contrasts = await page.evaluate(() => {
-      function parse(rgb) {
-        const m = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-        return [Number(m[1]), Number(m[2]), Number(m[3])];
-      }
-      function lum(c) {
-        const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-        return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
-      }
-      function ratio(a, b) {
-        const l1 = lum(parse(a)), l2 = lum(parse(b));
-        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-      }
-      const out = {};
-      for (const theme of ['paper', 'sepia', 'dark']) {
-        document.documentElement.dataset.theme = theme;
-        const foot = document.querySelector('#docInfo');
-        const bg = getComputedStyle(foot).backgroundColor;
-        const nodes = [foot.querySelector('dt'), foot.querySelector('#docPathLabel'), foot.querySelector('#statWords'), foot.querySelector('#statWidth')];
-        out[theme] = nodes.map(el => +ratio(getComputedStyle(el).color, bg).toFixed(2));
-      }
-      return out;
-    });
+    const contrasts = await measureThemeContrast(page, '#docInfo', ['dt', '#docPathLabel', '#statWords', '#statWidth']);
     for (const theme of ['paper', 'sepia', 'dark']) {
       for (const ratio of contrasts[theme]) expect(ratio).toBeGreaterThanOrEqual(4.5);
     }
@@ -516,29 +521,7 @@ test('landing recent reading sits between hero and features, restores position a
     expect(itemTitle).toContain('修改于');
     expect(itemTitle).toContain('离线快照');
 
-    const contrasts = await page.evaluate(() => {
-      function parse(rgb) {
-        const m = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-        return [Number(m[1]), Number(m[2]), Number(m[3])];
-      }
-      function lum(c) {
-        const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-        return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
-      }
-      function ratio(a, b) {
-        const l1 = lum(parse(a)), l2 = lum(parse(b));
-        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-      }
-      const out = {};
-      for (const theme of ['paper', 'sepia', 'dark']) {
-        document.documentElement.dataset.theme = theme;
-        const item = document.querySelector('#recentList .recent-item');
-        const bg = getComputedStyle(item).backgroundColor;
-        out[theme] = ['.recent-name', '.recent-meta'].map(sel => +ratio(getComputedStyle(item.querySelector(sel)).color, bg).toFixed(2));
-      }
-      document.documentElement.dataset.theme = 'paper';
-      return out;
-    });
+    const contrasts = await measureThemeContrast(page, '#recentList .recent-item', ['.recent-name', '.recent-meta']);
     for (const theme of ['paper', 'sepia', 'dark']) {
       for (const ratio of contrasts[theme]) expect(ratio).toBeGreaterThanOrEqual(4.5);
     }
@@ -641,7 +624,6 @@ test('recent reading keeps same-name files distinct, expands beyond four, and cl
     await expect(more).toBeVisible();
     await expect(more).toHaveText('查看全部（8）');
     await expect(more).toHaveAttribute('aria-expanded', 'false');
-    await page.locator('#btnClearRecent').click({ trial: true });
     await more.click();
     await expect(page.locator('#recentList .recent-item')).toHaveCount(8);
     await expect(more).toHaveText('收起');

@@ -2439,12 +2439,9 @@ window.__DOC__ = {
   $('#btnClearRecent').addEventListener('click', function(){
     if(!state.recent.length) return;
     if(window.confirm('清空「最近阅读」记录？\n\n这会移除浏览器里保存的离线快照与阅读位置。磁盘上的缓存 HTML 文件不会被浏览器直接删除，可运行 scripts/clean.ps1 -Cache 清理（启动器最多保留 60 份缓存）。')){
-      state.recent.forEach(function(r){
-        var k = recentEntryKey(r);
-        if(k && progressMap[k]) delete progressMap[k];
-      });
       state.recent = [];
       recentExpanded = false;
+      progressMap = {};
       saveRecent();
       saveProgressMap();
       renderRecent();

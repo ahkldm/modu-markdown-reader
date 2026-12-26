@@ -11,6 +11,7 @@
 - 最近阅读存储升级为 `modu.recent.v2`：按规范化完整路径区分同名文件，记录 `{path,name,mtime,content,at}`，兼容迁移旧 `modu.recent.v1`；条目显示目录尾段、字数、相对时间与「离线快照」，悬停标题展示完整路径与修改时间。
 - 新增阅读位置记录（`modu.progress.v1`）：点击最近阅读或重新打开启动器注入页时恢复上次滚动位置；删除/清空记录时同步移除对应阅读位置。
 - 启动器缓存页注入文档时自动写入最近阅读；`register.ps1` 桌面快捷方式改为调用 `mdview.ps1` 无参入口；`mdview.ps1` 无参并带 `-NoOpen` 时输出了 `viewer.html` 路径；`register.ps1` 新增 `-SkipRegistry` / `-DesktopDirectory` 便于测试。
+- 同步重拍 `docs/screenshot.png`，展示侧栏底部常驻文档信息区的新版式。
 
 ### 修复
 
