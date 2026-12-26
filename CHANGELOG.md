@@ -13,6 +13,11 @@
 - 启动器缓存页注入文档时自动写入最近阅读；`register.ps1` 桌面快捷方式改为调用 `mdview.ps1` 无参入口；`mdview.ps1` 无参并带 `-NoOpen` 时输出了 `viewer.html` 路径；`register.ps1` 新增 `-SkipRegistry` / `-DesktopDirectory` 便于测试。
 - 同步重拍 `docs/screenshot.png`，展示侧栏底部常驻文档信息区的新版式。
 
+### 变更
+
+- 品牌标识焕新：新 Logo **墨印狸奴** —— 圆角墨印负形刻出中华狸花猫头（额纹 `M`、两颊虎斑、杏仁眼）并点一枚朱砂鼻点。顶栏 `.brand-seal` 改为内联 SVG 印章位（`currentColor` 墨块 + `<mask>` 负形猫首，鼻点跟随 `--accent` 适配三主题，保留 hover 回弹）；favicon 换为 URL 编码静态图标（墨块 `#27231C` + 纸色猫 `#F3EEE3` + 鼻点 `#B23E2A`）；`windows/markdown-viewer.ico` 重出为 16/24/32/48/64/128/256 七帧；新增 `docs/logo.svg` 与品牌板 `docs/logo-preview.png`，README 标题旁展示标志；`docs/screenshot.png` 已按新版式重拍。
+- `scripts/verify-build.js` 新增 `verifyBrandmark()`：断言 favicon / 印章位 / `docs/logo.svg` / ICO 的墨印狸奴不变量。
+
 ### 修复
 
 - 修复 Windows 双击/右键/缓存页打开的文档不进入首页最近阅读的问题。

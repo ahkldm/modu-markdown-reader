@@ -1,5 +1,7 @@
 # 墨读 · Modu Markdown Reader
 
+<img src="docs/logo.svg" alt="墨读标志：墨印里的中华狸花猫" width="96" align="right">
+
 **把本地 `.md` 文件当作一份可以离线阅读、一键导出 PDF 的文档。** 一个约 3.5 MB 的自包含单文件 HTML：零后端、零遥测，程序自身不加载任何外部脚本、样式、字体或 CDN；Windows 下可通过文件关联双击打开。
 
 ## 特性
