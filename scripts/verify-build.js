@@ -14,76 +14,85 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'modu-verify-'));
 const outB = path.join(tmpDir, 'viewer.html');
 
 // 墨印狸奴固定色（静态图标 = 墨块 + 纸色猫首 + 朱砂鼻点；见 docs/adr/0002）
-const EMBLEM_INK = '#27231C';
-const EMBLEM_PAPER = '#F3EEE3';
-const EMBLEM_ACCENT = '#B23E2A';
+const EMBLEM = { ink: '#27231C', paper: '#F3EEE3', accent: '#B23E2A' };
 const ICO_REQUIRED_SIZES = [16, 32, 48, 256];
 
 function sha256(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 }
 
-// 品牌标不变量（墨印狸奴，见 GLOSSARY.md 与 docs/adr/0001–0004）：
-// 内联纯路径 SVG（无 <text>/字体/位图/外链）；favicon 与 docs/logo.svg 是静态图标（墨块 + 纸色猫首 + 朱砂鼻点）；
-// 顶栏印章位是 currentColor 墨块经 <mask> 镂空出猫首与狸花记号、鼻点跟随 --accent；ICO 含 16/32/48/256 四帧 PNG。
-function verifyBrandmark(html) {
-  const fail = (msg) => { throw new Error('品牌标校验失败：' + msg); };
-  const hasColor = (svg, color) => new RegExp(`fill=["']${color}["']`, 'i').test(svg);
-  const assertEmblemSvg = (svg, label) => {
-    if (!/<svg\b/i.test(svg)) fail(`${label} 不是 <svg>`);
-    if (/<text\b|<tspan\b|font-family|font-/i.test(svg)) fail(`${label} 含文本/字体依赖`);
-    if (!/<path\b/i.test(svg)) fail(`${label} 缺少 <path>`);
-    if (/<image\b|<use\b|href=/i.test(svg)) fail(`${label} 含位图或外链`);
-    if (/url\((?!#)/i.test(svg)) fail(`${label} 含外部 url()`);
-  };
-  const assertStaticIcon = (svg, label) => {
-    assertEmblemSvg(svg, label);
-    for (const [part, color] of [['墨块', EMBLEM_INK], ['纸色猫首', EMBLEM_PAPER], ['朱砂鼻点', EMBLEM_ACCENT]]) {
-      if (!hasColor(svg, color)) fail(`${label} 缺少${part}（${color}）`);
-    }
-  };
+function failBrandmark(msg) {
+  throw new Error('品牌标校验失败：' + msg);
+}
 
-  // 1) favicon：URL 编码的内联 SVG 静态图标
+function hasFill(svg, color) {
+  return new RegExp(`fill=["']${color}["']`, 'i').test(svg);
+}
+
+// 品牌标 SVG 一律是纯路径内联实现：无 <text>/字体依赖、无位图、无外链（内部 url(#id) 允许）。
+function assertEmblemSvg(svg, label) {
+  if (!/<svg\b/i.test(svg)) failBrandmark(`${label} 不是 <svg>`);
+  if (/<text\b|<tspan\b|font-family|font-/i.test(svg)) failBrandmark(`${label} 含文本/字体依赖`);
+  if (!/<path\b/i.test(svg)) failBrandmark(`${label} 缺少 <path>`);
+  if (/<image\b|<use\b|href=/i.test(svg)) failBrandmark(`${label} 含位图或外链`);
+  if (/url\((?!#)/i.test(svg)) failBrandmark(`${label} 含外部 url()`);
+}
+
+// 静态图标（favicon / docs/logo.svg）：不透明的「墨块 + 纸色猫首 + 朱砂鼻点」，不随主题变。
+function assertStaticIcon(svg, label) {
+  assertEmblemSvg(svg, label);
+  for (const [part, color] of [['墨块', EMBLEM.ink], ['纸色猫首', EMBLEM.paper], ['朱砂鼻点', EMBLEM.accent]]) {
+    if (!hasFill(svg, color)) failBrandmark(`${label} 缺少${part}（${color}）`);
+  }
+}
+
+// 1) favicon：URL 编码的内联 SVG 静态图标。
+function verifyFavicon(html) {
   const iconMatch = html.match(/<link\b[^>]*rel=["']icon["'][^>]*href="(data:image\/svg\+xml,[^"]+)"/i);
-  if (!iconMatch) fail('缺少 URL 编码的内联 favicon（data:image/svg+xml）');
+  if (!iconMatch) failBrandmark('缺少 URL 编码的内联 favicon（data:image/svg+xml）');
   let favicon;
-  try { favicon = decodeURIComponent(iconMatch[1].slice('data:image/svg+xml,'.length)); } catch (e) { fail('favicon data URI 不是合法的 URL 编码'); }
+  try { favicon = decodeURIComponent(iconMatch[1].slice('data:image/svg+xml,'.length)); } catch (e) { failBrandmark('favicon data URI 不是合法的 URL 编码'); }
   assertStaticIcon(favicon, 'favicon');
+}
 
-  // 2) 顶栏印章位：内联 SVG —— currentColor 墨块 + <mask> 负形猫首 + .seal-nose 鼻点（不再是「墨」字）
+// 2) 顶栏印章位：内联 SVG —— currentColor 墨块 + <mask> 负形猫首 + .seal-nose 鼻点（不再是「墨」字）。
+function verifySealTile(html) {
   const sealMatch = html.match(/<span class="brand-seal"[^>]*>([\s\S]*?)<\/span>/);
-  if (!sealMatch) fail('找不到顶栏 .brand-seal');
+  if (!sealMatch) failBrandmark('找不到顶栏 .brand-seal');
   const seal = sealMatch[1].trim();
-  if (!/^<svg\b/i.test(seal)) fail('.brand-seal 内不是内联 <svg>');
+  if (!/^<svg\b/i.test(seal)) failBrandmark('.brand-seal 内不是内联 <svg>');
   assertEmblemSvg(seal, '.brand-seal');
-  if (!/<mask\b[^>]*\bid=["']moduSealMask["']/i.test(seal)) fail('.brand-seal 缺少 <mask id="moduSealMask"> 负形镂空');
-  if (!/<rect\b/i.test(seal) || !/fill=["']currentColor["']/i.test(seal)) fail('.brand-seal 墨块必须 fill="currentColor"');
-  if (!/mask=["']url\(#moduSealMask\)["']/i.test(seal)) fail('.brand-seal 墨块须 mask="url(#moduSealMask)"');
-  if (!/class=["']seal-nose["']/i.test(seal)) fail('.brand-seal 缺少朱砂鼻点（.seal-nose）');
-  if (!/viewBox=["']0 0 64 64["']/i.test(seal)) fail('.brand-seal 标 viewBox 应为 0 0 64 64');
-  if (/>\s*墨\s*</.test(seal)) fail('.brand-seal 仍是旧「墨」字 Emblem');
+  if (!/<mask\b[^>]*\bid=["']moduSealMask["']/i.test(seal)) failBrandmark('.brand-seal 缺少 <mask id="moduSealMask"> 负形镂空');
+  if (!/<rect\b/i.test(seal) || !/fill=["']currentColor["']/i.test(seal)) failBrandmark('.brand-seal 墨块必须 fill="currentColor"');
+  if (!/mask=["']url\(#moduSealMask\)["']/i.test(seal)) failBrandmark('.brand-seal 墨块须 mask="url(#moduSealMask)"');
+  if (!/class=["']seal-nose["']/i.test(seal)) failBrandmark('.brand-seal 缺少朱砂鼻点（.seal-nose）');
+  if (!/viewBox=["']0 0 64 64["']/i.test(seal)) failBrandmark('.brand-seal 标 viewBox 应为 0 0 64 64');
+  if (/>\s*墨\s*</.test(seal)) failBrandmark('.brand-seal 仍是旧「墨」字 Emblem');
 
-  // 3) .brand-seal 样式：不再依赖字体排字；鼻点跟随 --accent
+  // 3) .brand-seal 样式：不再依赖字体排字；鼻点跟随 --accent。
   const cssMatch = html.match(/\.brand-seal\s*\{([^}]*)\}/);
-  if (!cssMatch) fail('缺少 .brand-seal 样式规则');
-  const sealCss = cssMatch[1];
-  if (/font-family|font-size|font-weight/.test(sealCss)) fail('.brand-seal 不应再依赖字体排「墨」字');
-  if (!/\.brand-seal\s+\.seal-nose\s*\{[^}]*fill\s*:\s*var\(--accent\)/.test(html)) fail('.brand-seal .seal-nose 须 fill:var(--accent)');
+  if (!cssMatch) failBrandmark('缺少 .brand-seal 样式规则');
+  if (/font-family|font-size|font-weight/.test(cssMatch[1])) failBrandmark('.brand-seal 不应再依赖字体排「墨」字');
+  if (!/\.brand-seal\s+\.seal-nose\s*\{[^}]*fill\s*:\s*var\(--accent\)/.test(html)) failBrandmark('.brand-seal .seal-nose 须 fill:var(--accent)');
+}
 
-  // 4) docs 品牌资产：docs/logo.svg（静态图标母版）+ docs/logo-preview.png（品牌板）
+// 4) docs 品牌资产：docs/logo.svg（静态图标母版）+ docs/logo-preview.png（品牌板）。
+function verifyDocsEmblem() {
   const logoSvgPath = path.join(repoRoot, 'docs', 'logo.svg');
-  if (!fs.existsSync(logoSvgPath)) fail('缺少 docs/logo.svg');
+  if (!fs.existsSync(logoSvgPath)) failBrandmark('缺少 docs/logo.svg');
   assertStaticIcon(fs.readFileSync(logoSvgPath, 'utf8'), 'docs/logo.svg');
   const previewPath = path.join(repoRoot, 'docs', 'logo-preview.png');
-  if (!fs.existsSync(previewPath) || fs.statSync(previewPath).size < 400) fail('缺少品牌板 docs/logo-preview.png');
+  if (!fs.existsSync(previewPath) || fs.statSync(previewPath).size < 400) failBrandmark('缺少品牌板 docs/logo-preview.png');
+}
 
-  // 5) ICO：含 16/32/48/256 四帧，均嵌 PNG 且真实像素尺寸与目录项一致
+// 5) ICO：含 16/32/48/256 四帧，均嵌 PNG 且真实像素尺寸与目录项一致；返回帧尺寸列表。
+function verifyIco() {
   const icoPath = path.join(repoRoot, 'windows', 'markdown-viewer.ico');
-  if (!fs.existsSync(icoPath)) fail('缺少 windows/markdown-viewer.ico');
+  if (!fs.existsSync(icoPath)) failBrandmark('缺少 windows/markdown-viewer.ico');
   const ico = fs.readFileSync(icoPath);
-  if (ico.readUInt16LE(0) !== 0 || ico.readUInt16LE(2) !== 1) fail('ICO 头无效（reserved/type）');
+  if (ico.readUInt16LE(0) !== 0 || ico.readUInt16LE(2) !== 1) failBrandmark('ICO 头无效（reserved/type）');
   const count = ico.readUInt16LE(4);
-  if (count < ICO_REQUIRED_SIZES.length) fail(`ICO 帧数不足（${count}）`);
+  if (count < ICO_REQUIRED_SIZES.length) failBrandmark(`ICO 帧数不足（${count}）`);
   const sizes = [];
   for (let i = 0; i < count; i++) {
     const e = 6 + i * 16;
@@ -91,19 +100,27 @@ function verifyBrandmark(html) {
     const h = ico[e + 1] === 0 ? 256 : ico[e + 1];
     const len = ico.readUInt32LE(e + 8);
     const off = ico.readUInt32LE(e + 12);
-    if (w !== h) fail(`ICO 第 ${i + 1} 帧非正方形（${w}×${h}）`);
-    if (off + len > ico.length) fail(`ICO 第 ${i + 1} 帧越界`);
-    if (ico.subarray(off, off + 8).toString('hex') !== '89504e470d0a1a0a') fail(`ICO ${w}px 帧不是 PNG`);
+    if (w !== h) failBrandmark(`ICO 第 ${i + 1} 帧非正方形（${w}×${h}）`);
+    if (off + len > ico.length) failBrandmark(`ICO 第 ${i + 1} 帧越界`);
+    if (ico.subarray(off, off + 8).toString('hex') !== '89504e470d0a1a0a') failBrandmark(`ICO ${w}px 帧不是 PNG`);
     const pw = ico.readUInt32BE(off + 16), ph = ico.readUInt32BE(off + 20);
-    if (pw !== w || ph !== h) fail(`ICO ${w}px 帧实际 PNG 尺寸 ${pw}×${ph} 与目录项不符`);
+    if (pw !== w || ph !== h) failBrandmark(`ICO ${w}px 帧实际 PNG 尺寸 ${pw}×${ph} 与目录项不符`);
     sizes.push(w);
   }
-  if (sizes.some((s, i) => i > 0 && s <= sizes[i - 1])) fail(`ICO 帧尺寸须严格递增，实际 ${sizes.join(',')}`);
+  if (sizes.some((s, i) => i > 0 && s <= sizes[i - 1])) failBrandmark(`ICO 帧尺寸须严格递增，实际 ${sizes.join(',')}`);
   for (const need of ICO_REQUIRED_SIZES) {
-    if (!sizes.includes(need)) fail(`ICO 缺少 ${need}px 帧（实际 ${sizes.join(',')}）`);
+    if (!sizes.includes(need)) failBrandmark(`ICO 缺少 ${need}px 帧（实际 ${sizes.join(',')}）`);
   }
+  return sizes;
+}
 
-  console.log(`brandmark checks ok (墨印狸奴：favicon·印章位·docs/logo·ico ${sizes.join('/')})`);
+// 品牌标不变量入口（墨印狸奴，见 GLOSSARY.md 与 docs/adr/0001–0004）。
+function verifyBrandmark(html) {
+  verifyFavicon(html);
+  verifySealTile(html);
+  verifyDocsEmblem();
+  const icoSizes = verifyIco();
+  console.log(`brandmark checks ok (墨印狸奴：favicon·印章位·docs/logo·ico ${icoSizes.join('/')})`);
 }
 
 try {

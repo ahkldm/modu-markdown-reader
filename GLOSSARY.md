@@ -17,7 +17,7 @@
 在猫首负形里用 `currentColor` 画回的标记：额纹 `M`（圆头两笔，stroke 2.5）、两颊各两道斑纹（stroke 2.2 / 2.0）、一对杏仁眼（填充）。取狸花猫的「记号」，不是写实五官。
 
 **朱砂鼻点（accent nose）**：
-猫脸正中唯一带颜色的元素（约 3.6×2.7u）。在 **印章位** 里由 `.seal-nose{fill:var(--accent)}` 跟随主题；在 **静态图标** 里固定 `#B23E2A`。
+猫脸正中唯一带颜色的元素（局部坐标约 3.6×3.6u）。在 **印章位** 里由 `.seal-nose{fill:var(--accent)}` 跟随主题；在 **静态图标** 里固定 `#B23E2A`。
 
 **印章位（seal tile）**：
 顶栏 32×32 的 `.brand-seal`：内联 `<svg>`，`<mask id="moduSealMask">` 把墨印镂空出猫首与狸花记号；是 `--accent` 在 UI 里唯一的点缀用途，保留 hover 弹簧微动效。
