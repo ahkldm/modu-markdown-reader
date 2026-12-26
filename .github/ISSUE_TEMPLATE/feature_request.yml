@@ -1,0 +1,32 @@
+name: Feature request
+description: 提出新功能或体验改进建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决的问题
+      description: 描述当前场景与痛点，而不是直接给出实现方案
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 如有具体交互、快捷键或配置建议，请写在这里
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案
+    validations:
+      required: false
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: 约束确认
+      options:
+        - label: 该建议不要求运行时外部请求、遥测或后端服务（保持离线单文件）
+        - label: 涉及新的第三方库时，已了解需要在 THIRD_PARTY_NOTICES 中补充许可证

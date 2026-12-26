@@ -1,0 +1,65 @@
+name: Bug report
+description: 反馈可复现的缺陷（安全问题请使用 Security 私密报告）
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请先移除文档中的隐私内容与个人路径，并尽量提供最小复现。安全问题请勿在此提交，改用仓库 Security → Report a vulnerability。
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: Release 版本号或 commit SHA；可附 viewer.html 的 SHA-256
+      placeholder: "1.0.0 / SHA-256"
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: 浏览器与系统
+      options:
+        - Edge（Chromium）Windows
+        - Chrome（Chromium）Windows
+        - Firefox 桌面
+        - Safari / WebKit 桌面
+        - 移动端浏览器
+        - 其他
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 打开方式
+      options:
+        - 双击 .md（Windows 文件关联 / 启动器）
+        - 打开 viewer.html 后选择文件
+        - 打开 viewer.html 后选择文件夹
+        - 拖放文件或文件夹
+        - 粘贴 Markdown
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 准备如下最小 Markdown（请移除隐私）……
+        2. 操作……
+        3. 观察……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果与实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 控制台报错、截图、是否离线环境等
+    validations:
+      required: false

@@ -1,0 +1,29 @@
+{
+  "name": "modu-markdown-reader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "墨读 —— 离线优先、单文件自包含的本地 Markdown 阅读器",
+  "license": "MIT",
+  "author": "Modu Markdown Reader contributors",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ahkldm/modu-markdown-reader.git"
+  },
+  "homepage": "https://github.com/ahkldm/modu-markdown-reader#readme",
+  "bugs": {
+    "url": "https://github.com/ahkldm/modu-markdown-reader/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build/build.js dist/viewer.html",
+    "verify": "node scripts/verify-build.js",
+    "pretest": "node build/build.js dist/viewer.html",
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

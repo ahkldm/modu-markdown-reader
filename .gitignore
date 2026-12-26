@@ -1,0 +1,16 @@
+# Dependencies & generated artifacts
+node_modules/
+dist/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+
+# Logs & OS/editor noise
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

@@ -1,0 +1,77 @@
+name: build-and-test
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build:
+    name: Windows build + package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reproducible build + offline checks
+        shell: pwsh
+        run: npm run verify
+      - name: Validate PowerShell scripts, clean closure and package release
+        shell: pwsh
+        run: |
+          $files = @(
+            'windows/mdview.ps1',
+            'windows/register.ps1',
+            'windows/uninstall.ps1',
+            'scripts/clean.ps1',
+            'scripts/package-release.ps1'
+          )
+          foreach ($f in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors -and $errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error "$f: $($_.Message)" }
+              exit 1
+            }
+          }
+          pwsh -NoProfile -File scripts/clean.ps1 -DryRun
+          pwsh -NoProfile -File scripts/package-release.ps1 -SkipBuild
+          $sums = Join-Path (Get-Location) 'dist/SHA256SUMS.txt'
+          if (-not (Test-Path $sums)) { throw 'SHA256SUMS.txt was not generated' }
+          Get-Content $sums
+          pwsh -NoProfile -File scripts/clean.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modu-windows-release
+          path: |
+            dist/viewer.html
+            dist/modu-markdown-reader-windows-*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+  browser-smoke:
+    name: Playwright smoke (Chromium / Firefox / WebKit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run verify
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-results
+          path: test-results/
+          if-no-files-found: ignore
