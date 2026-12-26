@@ -8,6 +8,8 @@
 - **GFM 渲染**：表格、任务清单、删除线、自动链接、代码块语法高亮与复制按钮。
 - **Front Matter**：YAML 头部属性渲染为属性卡。
 - **标题锚点与目录**：自动生成稳定 Slug、重复标题去重、侧栏目录与滚动高亮。
+- **常驻文档信息**：阅读页的文档信息（路径、字数、约读时长、版心 WCAG 1.4.8 提示、更新时间）固定在左侧目录栏底部，长目录滚动时始终可见；折叠侧栏或移动端可随时点击顶栏 `MD` 文档标签，在弹窗中查看同一份信息，支持 Esc/关闭按钮并把焦点归还标签。
+- **最近阅读**：首页「最近阅读」位于「先看看示例文档 →」下方、8 格功能表上方；按完整路径区分同名文件，默认展示最近 4 条，可展开查看全部（最多 10 条）。条目标注「离线快照」，记录阅读位置以便接着看；文件夹文档、双击 `.md`、右键菜单与桌面快捷方式打开的文档都会进入同一列表。
 - **公式与图表**：KaTeX 排版行内/块级公式（`trust: false`）；`mermaid` 代码块用内联 Mermaid 渲染（`securityLevel: 'strict'`）。
 - **安全消毒**：DOMPurify 主消毒（白名单标签/属性/URL 协议，禁止 `data-*` / `aria-*` / 内联样式）+ 严格白名单二次清洗。
 - **本地文件夹与相对路径**：选择文件夹（`<input webkitdirectory>`）或直接拖入文件夹，自动建立 `.md` 与相对路径图片的映射；多文档间相对链接可点击跳转。
@@ -15,7 +17,7 @@
 - **阅读体验**：素纸 / 米黄 / 墨夜三主题，14–24 px 字号，三档版心宽度并提示是否落在 WCAG 2.2 SC 1.4.8（AAA）建议的每行约 40 个汉字以内。
 - **顺滑动效**：阅读视图、目录逐项出现、拖拽遮罩、粘贴弹窗、Toast、返回顶部与主题切换采用柔和缓动与轻量回弹；支持 View Transitions 的浏览器在切换主题时交叉淡入。全部动效尊重 `prefers-reduced-motion`，打印时自动禁用。
 - **打印与 PDF**：`@page` 打印样式表隐藏界面控件，避免代码块、图片、表格、公式与图表跨页断裂；通过浏览器“打印 → 另存为 PDF”导出。
-- **Windows 文件关联**：ProgID `MarkdownBrowserView` + Shell 谓词 + 桌面快捷方式；PowerShell 启动器按原始字节 Base64 注入文档并传入 `file://` 基准 URL，统一走同一个 `viewer.html`。
+- **Windows 文件关联**：ProgID `MarkdownBrowserView` + Shell 谓词 + 桌面快捷方式；PowerShell 启动器按原始字节 Base64 注入文档并传入 `file://` 基准 URL，桌面快捷方式与文件关联统一走启动器的无参 / 带文件入口和同一个 `viewer.html`，双击/右键打开的文档会自动加入最近阅读。
 - **可复现构建**：无随机/时间戳输出；`npm run verify` 连续构建两次并比对 SHA-256。
 
 ## 截图
@@ -61,7 +63,8 @@ Start-Process .\dist\viewer.html
 - 未使用 `showDirectoryPicker()`；文件夹读取使用 `<input type="file" webkitdirectory multiple>` 与拖放 `webkitGetAsEntry()`，兼容桌面 Chromium / Firefox / Safari。
 - `@page` 打印样式依赖浏览器打印引擎；Chromium 经过 `page.pdf()` 自动验证，Firefox / Safari 建议打印前在预览中确认分页。
 - 动效在支持 View Transitions 的浏览器（桌面 Chromium 已作为一等支持）提供主题交叉淡入，其他浏览器回退为普通颜色过渡；开启“减少动态效果”（`prefers-reduced-motion: reduce`）时所有动画与过渡自动关闭。
-- Windows 文件关联与 `mdview.ps1` 仅适用于 Windows 10/11 + Windows PowerShell 5.1（`powershell.exe`）。
+- Windows 文件关联与 `mdview.ps1` 仅适用于 Windows 10/11 + Windows PowerShell 5.1（`powershell.exe`）。桌面快捷方式与 `.md` 关联都经由 `mdview.ps1` 启动；启动器无参时打开 `viewer.html` 首页，`-NoOpen` 仅输出解析到的 `viewer.html` 路径。
+- 最近阅读列表、阅读位置与主题偏好保存在浏览器 `localStorage`。在已验证的桌面 Chromium / Firefox / WebKit 中，同一浏览器 profile 下的 `file://` 页面（落地页、启动器缓存页）共享同一份本地存储，因此双击 `.md` 与首页最近阅读可以互通；`file:` 源的本地存储行为未被 HTML 标准保证，其他浏览器若按目录或文件隔离存储，跨入口的最近阅读可能不共享。
 
 ## 从源码构建
 
@@ -129,7 +132,7 @@ modu-markdown-reader/
 
 - **离线**：程序自身不发起网络请求；无统计、无遥测、无账号。若文档正文包含 `https://` 远程图片，浏览器仍会加载该图片；打开不可信文档前请留意。
 - **XSS 防护**：DOMPurify 3.5.2 + 严格白名单二次清洗；Mermaid `securityLevel: 'strict'`；KaTeX `trust: false`；外部链接自动加 `target="_blank" rel="noopener noreferrer"`。
-- **本地数据**：最近阅读与主题偏好保存在浏览器 `localStorage`；Windows 启动器将渲染页缓存在 `%LOCALAPPDATA%\MarkdownViewer\cache`（按路径与修改时间哈希命名，最多保留 60 份）。可在页面中清空最近阅读，或运行 `scripts/clean.ps1 -Cache`。
+- **本地数据**：最近阅读（`modu.recent.v2`，含离线快照、完整路径与修改时间）、阅读位置（`modu.progress.v1`）与主题偏好保存在浏览器 `localStorage`；Windows 启动器将渲染页缓存在 `%LOCALAPPDATA%\MarkdownViewer\cache`（按路径、文档修改时间与阅读器时间哈希命名，最多保留 60 份），不修改源 `.md` 文件。页面中的删除/清空会同步移除浏览器里的记录、离线快照与阅读位置，但浏览器不能直接删除磁盘缓存文件——源码仓库可运行 `scripts/clean.ps1 -Cache` 清空，发布包用户可手动删除该缓存文件夹。
 - 漏洞报告方式见 [SECURITY.md](SECURITY.md)；请勿在公开 Issue 中粘贴敏感文档内容。
 
 ## 已知限制

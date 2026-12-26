@@ -1,6 +1,6 @@
 ﻿# Modu Markdown Reader - Windows launcher
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File mdview.ps1 <path-to-md> [-NoOpen]
-# Without arguments: opens the viewer landing page (drag & drop / pick file).
+# Without arguments: opens the viewer landing page (drag & drop / pick file); with -NoOpen prints its path.
 # Layout support:
 #   - release zip: viewer.html sits next to this script
 #   - source repo: this script lives in windows/, viewer is built to ../dist/viewer.html
@@ -25,6 +25,7 @@ if (-not $template) {
 }
 
 if (-not $FilePath) {
+  if ($NoOpen) { Write-Output $template; exit 0 }
   Start-Process -FilePath $template
   exit 0
 }
