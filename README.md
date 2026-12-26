@@ -13,6 +13,7 @@
 - **本地文件夹与相对路径**：选择文件夹（`<input webkitdirectory>`）或直接拖入文件夹，自动建立 `.md` 与相对路径图片的映射；多文档间相对链接可点击跳转。
 - **编码回退**：按原始字节读取，UTF-8 优先，出现替换字符时自动回退到 GB18030（兼容 GBK）。
 - **阅读体验**：素纸 / 米黄 / 墨夜三主题，14–24 px 字号，三档版心宽度并提示是否落在 WCAG 2.2 SC 1.4.8（AAA）建议的每行约 40 个汉字以内。
+- **顺滑动效**：阅读视图、目录逐项出现、拖拽遮罩、粘贴弹窗、Toast、返回顶部与主题切换采用柔和缓动与轻量回弹；支持 View Transitions 的浏览器在切换主题时交叉淡入。全部动效尊重 `prefers-reduced-motion`，打印时自动禁用。
 - **打印与 PDF**：`@page` 打印样式表隐藏界面控件，避免代码块、图片、表格、公式与图表跨页断裂；通过浏览器“打印 → 另存为 PDF”导出。
 - **Windows 文件关联**：ProgID `MarkdownBrowserView` + Shell 谓词 + 桌面快捷方式；PowerShell 启动器按原始字节 Base64 注入文档并传入 `file://` 基准 URL，统一走同一个 `viewer.html`。
 - **可复现构建**：无随机/时间戳输出；`npm run verify` 连续构建两次并比对 SHA-256。
@@ -27,7 +28,7 @@
 
 ### 普通用户（Windows 10/11）
 
-1. 从 [Releases](https://github.com/ahkldm/modu-markdown-reader/releases) 下载 `modu-markdown-reader-windows-v1.0.0.zip` 并解压到**长期保留的目录**（不要放在 `%TEMP%`）。
+1. 从 [Releases](https://github.com/ahkldm/modu-markdown-reader/releases) 下载 `modu-markdown-reader-windows-v1.1.0.zip` 并解压到**长期保留的目录**（不要放在 `%TEMP%`）。
 2. 进入解压出的 `modu-markdown-reader` 文件夹，双击 `注册.cmd`：注册 `.md` 默认打开方式、右键菜单“用墨读打开 Markdown”和桌面快捷方式。
 3. 之后双击任意 `.md`、右键选择“用墨读打开 Markdown”，或打开桌面“墨读 Markdown 阅读器”，都会进入同一个阅读器。
 4. 卸载关联：双击 `卸载注册.cmd`；查看器文件不会被删除。
@@ -59,6 +60,7 @@ Start-Process .\dist\viewer.html
 
 - 未使用 `showDirectoryPicker()`；文件夹读取使用 `<input type="file" webkitdirectory multiple>` 与拖放 `webkitGetAsEntry()`，兼容桌面 Chromium / Firefox / Safari。
 - `@page` 打印样式依赖浏览器打印引擎；Chromium 经过 `page.pdf()` 自动验证，Firefox / Safari 建议打印前在预览中确认分页。
+- 动效在支持 View Transitions 的浏览器（桌面 Chromium 已作为一等支持）提供主题交叉淡入，其他浏览器回退为普通颜色过渡；开启“减少动态效果”（`prefers-reduced-motion: reduce`）时所有动画与过渡自动关闭。
 - Windows 文件关联与 `mdview.ps1` 仅适用于 Windows 10/11 + Windows PowerShell 5.1（`powershell.exe`）。
 
 ## 从源码构建
@@ -85,7 +87,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-release.ps1
 
 产物位于 `dist/`：
 
-- `modu-markdown-reader-windows-v1.0.0.zip`（根目录为 `modu-markdown-reader/`，含 `viewer.html` 与全部 Windows 脚本）
+- `modu-markdown-reader-windows-v1.1.0.zip`（根目录为 `modu-markdown-reader/`，含 `viewer.html` 与全部 Windows 脚本）
 - `viewer.html`
 - `SHA256SUMS.txt`
 

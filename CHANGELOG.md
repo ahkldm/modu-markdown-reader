@@ -2,6 +2,14 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [1.1.0] - 2026-12-26
+
+### 改进
+
+- 动效升级：引入 `--ease-soft` / `--ease-glide` / `--ease-spring` / `--ease-bounce` 缓动令牌，为落地页、文档切换、目录逐项出现、拖拽遮罩、粘贴弹窗、Toast、返回顶部与主题切换加入柔和过渡与轻量回弹。
+- 主题切换在支持的浏览器使用 View Transitions 交叉淡入，其他浏览器回退为普通颜色过渡；`prefers-reduced-motion: reduce` 全覆盖关闭动画与过渡，打印 / 导出 PDF 时自动禁用动效。
+- 新增动效与 `prefers-reduced-motion` 自动化冒烟测试。
+
 ## [1.0.0] - 2026-12-26
 
 首个公开版本，将早期「墨读」与本地双击查看器收敛为单一渲染内核。

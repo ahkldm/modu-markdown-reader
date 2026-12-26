@@ -122,6 +122,49 @@ test('Windows launcher injects raw bytes and base URL, resolving relative image 
   }
 });
 
+test('motion system uses soft spring easing and respects prefers-reduced-motion', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+  await page.goto(viewerUrl);
+  await expect(page.locator('#dropzone')).toBeVisible();
+
+  const motion = await page.locator('#dropzone').evaluate(el => {
+    const cs = getComputedStyle(el);
+    return { timing: cs.transitionTimingFunction, shadow: getComputedStyle(document.documentElement).getPropertyValue('--ease-spring').trim() };
+  });
+  expect(motion.timing).toContain('cubic-bezier');
+  expect(motion.shadow).toBe('cubic-bezier(.34,1.56,.64,1)');
+
+  await page.locator('#landingDemo').click();
+  await expect(page.locator('#reader .paper')).toBeVisible();
+  await expect(page.locator('#reader .paper')).toHaveCSS('animation-name', 'paper-in');
+  await expect(page.locator('#toc .toc-link').first()).toHaveCSS('animation-name', 'toc-in');
+  await expect(page.locator('#content')).toHaveCSS('animation-name', 'doc-in');
+
+  await page.locator('.swatch.sw-dark').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#toast')).toContainText('墨夜');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('#landing')).toBeVisible();
+  const reduced = await page.locator('#dropzone').evaluate(el => {
+    const cs = getComputedStyle(el);
+    return {
+      transitionDurations: cs.transitionDuration.split(',').map(v => parseFloat(v)),
+      animationName: cs.animationName
+    };
+  });
+  expect(reduced.transitionDurations.every(v => v === 0)).toBe(true);
+  expect(reduced.animationName).toBe('none');
+
+  await page.locator('#landingDemo').click();
+  await expect(page.locator('#content h1').first()).toBeVisible();
+  await page.locator('.swatch.sw-sepia').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'sepia');
+  expect(errors).toEqual([]);
+});
+
 test('print stylesheet exports a multi-page A4 PDF', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'page.pdf is supported by Chromium only');
   await page.goto(viewerUrl);
