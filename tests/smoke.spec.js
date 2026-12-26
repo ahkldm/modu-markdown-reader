@@ -94,8 +94,15 @@ test('Windows launcher injects raw bytes and base URL, resolving relative image 
   test.skip(process.platform !== 'win32', 'Windows-only launcher');
   const tmpLocal = fs.mkdtempSync(path.join(os.tmpdir(), 'modu-test-local-'));
   try {
+    // Keep the fixture and the launcher output on the same volume: WebKit blocks
+    // file:// subresources that cross drives (e.g. repo on D:, TEMP on C:).
+    const siteCopy = path.join(tmpLocal, 'site');
+    fs.mkdirSync(path.join(siteCopy, 'images'), { recursive: true });
+    for (const rel of ['README.md', 'guide.md', path.join('images', 'pixel.png')]) {
+      fs.copyFileSync(path.join(SITE_DIR, rel), path.join(siteCopy, rel));
+    }
     const launcher = path.join(ROOT, 'windows', 'mdview.ps1');
-    const doc = path.join(SITE_DIR, 'README.md');
+    const doc = path.join(siteCopy, 'README.md');
     const out = execFileSync(
       'powershell.exe',
       ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', launcher, doc, '-NoOpen'],
@@ -114,7 +121,7 @@ test('Windows launcher injects raw bytes and base URL, resolving relative image 
     const img = page.locator('#content .md-figure img').first();
     await expect(img).toBeVisible();
     await expect.poll(() => img.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
-    expect((await img.getAttribute('src')).startsWith(new URL('images/pixel.png', pathToFileURL(SITE_DIR + path.sep)).href.split('/images/')[0])).toBe(true);
+    expect((await img.getAttribute('src')).startsWith(new URL('images/pixel.png', pathToFileURL(siteCopy + path.sep)).href.split('/images/')[0])).toBe(true);
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => window.__xss)).toBeUndefined();
   } finally {
