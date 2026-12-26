@@ -2,6 +2,33 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [Unreleased]
+
+### 新增
+
+- 阅读页文档信息区迁至左侧目录栏底部常驻显示（路径、字数、约读时长、版心 WCAG 1.4.8 提示、更新时间），采用 `section` + `dl` + `time` 语义；折叠侧栏与移动端可通过顶栏 `MD` 标签按钮打开文档信息弹窗，Esc/关闭后焦点回到标签，三主题正文对比度均 ≥ 4.5:1，打印时隐藏。
+- 首页「最近阅读」上移至「先看看示例文档 →」下方、8 格功能表上方；默认显示 4 条（桌面两列、窄屏单列），支持「查看全部（N）/收起」，空状态整块隐藏；首屏密度与动效顺序（hero → 最近阅读 → 功能表）经过多视口验证。
+- 最近阅读存储升级为 `modu.recent.v2`：按规范化完整路径区分同名文件，记录 `{path,name,mtime,content,at}`，兼容迁移旧 `modu.recent.v1`；条目显示目录尾段、字数、相对时间与「离线快照」，悬停标题展示完整路径与修改时间。
+- 新增阅读位置记录（`modu.progress.v1`）：点击最近阅读或重新打开启动器注入页时恢复上次滚动位置；删除/清空记录时同步移除对应阅读位置。
+- 启动器缓存页注入文档时自动写入最近阅读；`register.ps1` 桌面快捷方式改为调用 `mdview.ps1` 无参入口；`mdview.ps1` 无参并带 `-NoOpen` 时输出了 `viewer.html` 路径；`register.ps1` 新增 `-SkipRegistry` / `-DesktopDirectory` 便于测试。
+- 同步重拍 `docs/screenshot.png`，展示侧栏底部常驻文档信息区的新版式。
+
+### 变更
+
+- 品牌标识焕新：新 Logo **墨印狸奴** —— 圆角墨印负形刻出中华狸花猫头（额纹 `M`、两颊虎斑、杏仁眼）并点一枚朱砂鼻点。顶栏 `.brand-seal` 改为内联 SVG 印章位（`currentColor` 墨块 + `<mask>` 负形猫首，鼻点跟随 `--accent` 适配三主题，保留 hover 回弹）；favicon 换为 URL 编码静态图标（墨块 `#27231C` + 纸色猫 `#F3EEE3` + 鼻点 `#B23E2A`）；`windows/markdown-viewer.ico` 重出为 16/24/32/48/64/128/256 七帧；新增 `docs/logo.svg` 与品牌板 `docs/logo-preview.png`，README 标题旁展示标志；`docs/screenshot.png` 已按新版式重拍。
+- `scripts/verify-build.js` 新增 `verifyBrandmark()`：断言 favicon / 印章位 / `docs/logo.svg` / ICO 的墨印狸奴不变量。
+
+### 修复
+
+- 修复 Windows 双击/右键/缓存页打开的文档不进入首页最近阅读的问题。
+- 修复最近阅读仅按文件名去重导致不同目录同名 `.md` 互相覆盖的问题；列表改用 `ul/li`，删除条目后焦点落到相邻条目，删完/清空后焦点回到主操作按钮而不是 `body`。
+- 清空最近阅读的确认文案如实说明磁盘缓存（最多 60 份）需用 `scripts/clean.ps1 -Cache` 清理，不再暗示浏览器已删除缓存文件。
+- 修复落地页与阅读页切换时主区域 `margin-left` 过渡期间可能引发移动端横向溢出的问题，并补充 `body` 横向溢出保护。
+
+### 测试
+
+- 扩展 Playwright 冒烟：侧栏底栏贴底与目录滚动、切版心/切文档、折叠与移动端弹窗焦点、三主题对比度、打印隐藏；最近阅读 DOM 顺序与多视口布局、恢复阅读位置、同名不同路径、4 条折叠/展开、删除焦点、legacy v1 迁移与 HTML 名称安全渲染；Windows 启动器注入后落地页可点击、清空跨落地页持久、`register.ps1` 临时桌面快捷方式参数验证。
+
 ## [1.1.0] - 2026-12-26
 
 ### 改进

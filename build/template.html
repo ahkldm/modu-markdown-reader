@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="墨读 —— 在浏览器里把 .md 文件像 PDF 一样打开阅读：自动目录、代码高亮、三种纸色、一键导出 PDF。文档只在本地处理。">
 <title>墨读 · Markdown 阅读器</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23B23E2A'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='%23FFF9F3' font-family='serif'%3E墨%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4.6' y='4.6' width='54.8' height='54.8' rx='13.5' fill='%2327231C'/%3E%3Cg transform='translate(32 34.6) scale(1.16) translate(-32 -33.8)'%3E%3Cpath fill='%23F3EEE3' d='M17.4 16.4 C18.8 16.1 20.0 17.0 21.0 18.8 L24.4 25.2 C26.2 24.8 28.8 24.6 32 24.6 C35.2 24.6 37.8 24.8 39.6 25.2 L43.0 18.8 C44.0 17.0 45.2 16.1 46.6 16.4 C48.6 17.0 49.7 21.2 50.3 27.4 C52.1 31.2 53.0 34.8 52.7 38.4 C52.4 43.4 49.7 47.8 45.0 50.6 C41.6 52.5 37.2 53.6 32 54.0 C26.8 53.6 22.4 52.5 19.0 50.6 C14.3 47.8 11.6 43.4 11.3 38.4 C11.0 34.8 11.9 31.2 13.7 27.4 C14.3 21.2 15.4 17.0 17.4 16.4 Z'/%3E%3Cg fill='none' stroke='%2327231C' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='2.5' d='M25.4 34.6 L26.6 28.8 L32 33.2 L37.4 28.8 L38.6 34.6'/%3E%3Cpath stroke-width='2.2' d='M11.2 37.6 L17.4 39.6'/%3E%3Cpath stroke-width='2.0' d='M11.9 43.2 L17.5 42.8'/%3E%3Cpath stroke-width='2.2' d='M52.8 37.6 L46.6 39.6'/%3E%3Cpath stroke-width='2.0' d='M52.1 43.2 L46.5 42.8'/%3E%3C/g%3E%3Cpath fill='%2327231C' d='M23.8 40.6 C25.0 38.0 28.3 37.4 29.6 39.4 C28.5 41.9 25.4 42.5 23.8 40.6 Z'/%3E%3Cpath fill='%2327231C' d='M40.2 40.6 C39.0 38.0 35.7 37.4 34.4 39.4 C35.5 41.9 38.6 42.5 40.2 40.6 Z'/%3E%3Cpath fill='%23B23E2A' d='M30.2 44.8 Q32 44.1 33.8 44.8 Q33.4 46.9 32 48.0 Q30.6 46.9 30.2 44.8 Z'/%3E%3C/g%3E%3C/svg%3E">
 <!-- 字体使用系统字体栈，不加载任何外部样式或字体文件 -->
 <style id="katexCss">/*__KATEX_CSS__*/</style>
 <style>
@@ -81,6 +81,7 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
   margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
   font-family:var(--font-ui); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  overflow-x:hidden; overflow-x:clip;
   transition:background-color .42s var(--ease-soft),color .42s var(--ease-soft);
 }
 button{font:inherit; color:inherit; cursor:pointer}
@@ -102,13 +103,13 @@ button{font:inherit; color:inherit; cursor:pointer}
 }
 .brand{display:flex; align-items:center; gap:10px; padding:4px 6px; border-radius:10px; text-decoration:none; color:var(--ink); flex:none}
 .brand-seal{
-  width:32px; height:32px; border-radius:9px; background:var(--accent); color:var(--accent-ink);
-  display:grid; place-items:center; font-family:var(--font-read); font-weight:700; font-size:18px;
-  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22);
-  transition:transform .48s var(--ease-spring),box-shadow .32s var(--ease-soft);
+  width:32px; height:32px; display:grid; place-items:center; color:var(--ink); flex:none;
+  transition:transform .48s var(--ease-spring),filter .32s var(--ease-soft);
   will-change:transform;
 }
-.brand:hover .brand-seal{transform:rotate(-7deg) scale(1.07); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),0 6px 16px rgba(var(--accent-rgb),.28)}
+.brand-seal svg{display:block; width:32px; height:32px}
+.brand-seal .seal-nose{fill:var(--accent)}
+.brand:hover .brand-seal{transform:rotate(-7deg) scale(1.07); filter:drop-shadow(0 6px 14px rgba(var(--accent-rgb),.3))}
 .brand:active .brand-seal{transform:rotate(0deg) scale(.93)}
 .brand-text{display:flex; flex-direction:column; line-height:1.1}
 .brand-name{font-weight:700; font-size:16.5px; letter-spacing:.08em}
@@ -116,9 +117,13 @@ button{font:inherit; color:inherit; cursor:pointer}
 .doc-chip{
   display:flex; align-items:center; gap:8px; margin-left:6px; padding:5px 12px 5px 6px;
   background:var(--surface-2); border:1px solid var(--line); border-radius:999px;
-  font-size:12.5px; color:var(--ink-soft); max-width:min(34vw,360px); min-width:0;
+  font:inherit; font-size:12.5px; color:var(--ink-soft); max-width:min(34vw,360px); min-width:0;
+  cursor:pointer; text-align:left;
+  transition:border-color .22s ease,background-color .22s ease,transform .42s var(--ease-spring);
   animation:chip-pop .5s var(--ease-spring) backwards;
 }
+.doc-chip:hover{border-color:var(--accent); color:var(--ink); transform:translateY(-1px)}
+.doc-chip:active{transform:translateY(0) scale(.96)}
 .doc-chip-badge{flex:none; font-size:10px; font-weight:700; letter-spacing:.04em; background:var(--accent); color:var(--accent-ink); padding:2px 6px; border-radius:5px}
 .doc-chip-name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .topbar-spacer{flex:1}
@@ -169,25 +174,27 @@ body.landing #btnSidebar, body.landing #docChip, body.landing .tools, body.landi
 /* ---------- 侧栏 ---------- */
 #sidebar{
   position:fixed; top:var(--topbar-h); left:0; bottom:0; width:var(--side-w); z-index:40;
-  background:var(--surface); border-right:1px solid var(--line); overflow-y:auto; overscroll-behavior:contain;
-  padding:20px 14px 36px; transition:transform .5s var(--ease-bounce),opacity .32s var(--ease-soft); will-change:transform;
+  background:var(--surface); border-right:1px solid var(--line); overflow:hidden;
+  display:flex; flex-direction:column;
+  transition:transform .5s var(--ease-bounce),opacity .32s var(--ease-soft); will-change:transform;
 }
-.side-inner{display:flex; flex-direction:column; gap:6px}
-.side-head{display:flex; align-items:center; justify-content:space-between; padding:4px 10px 6px}
-.side-title{font-size:12px; font-weight:600; letter-spacing:.16em; color:var(--muted)}
-.side-head-sub{margin-top:12px; padding-top:16px; border-top:1px solid var(--line)}
-.side-count{font-size:11px; color:var(--muted); background:var(--surface-2); border-radius:999px; padding:1px 8px}
+.side-inner{display:flex; flex-direction:column; height:100%; min-height:0; flex:1 1 auto}
+.side-head{display:flex; align-items:center; justify-content:space-between; flex:none; padding:18px 24px 8px}
+.side-title{font-size:12px; font-weight:600; letter-spacing:.16em; color:var(--ink-soft)}
+.side-scroll{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 14px 18px; scrollbar-width:thin}
+.side-head-sub{margin-top:12px; padding:16px 10px 6px; border-top:1px solid var(--line)}
+.side-count{font-size:11px; color:var(--ink-soft); background:var(--surface-2); border-radius:999px; padding:1px 8px}
 #toc{display:flex; flex-direction:column; gap:1px}
 .toc-link{
   --lvl:2; display:block; padding:6px 10px 6px calc(10px + (var(--lvl) - 1) * 13px);
-  border-left:2px solid transparent; border-radius:0 8px 8px 0; color:var(--muted); text-decoration:none;
+  border-left:2px solid transparent; border-radius:0 8px 8px 0; color:var(--ink-soft); text-decoration:none;
   font-size:13px; line-height:1.5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   transition:color .2s ease,background-color .22s ease,border-color .22s ease,transform .42s var(--ease-spring);
   animation:toc-in .46s var(--ease-spring) backwards; animation-delay:calc(var(--i,0) * 16ms);
 }
 .toc-link:hover{color:var(--ink); background:var(--surface-2); transform:translateX(3px)}
 .toc-link.active{color:var(--ink); font-weight:600; border-left-color:var(--accent); background:rgba(var(--accent-rgb),.08)}
-.side-empty{font-size:12.5px; color:var(--muted); padding:6px 10px; margin:0; line-height:1.6}
+.side-empty{font-size:12.5px; color:var(--ink-soft); padding:6px 10px; margin:0; line-height:1.6}
 #docList{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px}
 .doc-item{width:100%; display:flex; align-items:center; gap:8px; text-align:left; padding:7px 10px; border:0; border-radius:8px; background:transparent; font-size:13px; color:var(--ink-soft); line-height:1.45; transition:background-color .22s ease,color .22s ease,transform .42s var(--ease-spring)}
 .doc-item:hover{background:var(--surface-2); color:var(--ink); transform:translateX(3px)}
@@ -195,12 +202,31 @@ body.landing #btnSidebar, body.landing #docChip, body.landing .tools, body.landi
 .doc-item.active{background:rgba(var(--accent-rgb),.1); color:var(--accent); font-weight:600}
 .doc-dot{flex:none; width:5px; height:5px; border-radius:50%; background:currentColor; opacity:.55}
 .doc-item-name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.side-foot{
+  flex:none; border-top:1px solid var(--line); background:var(--surface);
+  padding:11px 16px 13px; max-height:46vh; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+}
+.doc-info-title{
+  display:flex; align-items:center; gap:7px; margin:0 0 7px;
+  font-family:var(--font-ui); font-size:11px; font-weight:700; letter-spacing:.15em; color:var(--ink-soft);
+}
+.doc-info-title::before{content:""; width:4px; height:4px; border-radius:50%; background:var(--accent); flex:none}
+.doc-info-grid{margin:0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 10px; align-items:baseline; font-size:12px; line-height:1.55}
+.doc-info-grid dt{color:var(--ink-soft); font-weight:500; white-space:nowrap}
+.doc-info-grid dd{margin:0; min-width:0; color:var(--ink-soft); overflow-wrap:anywhere}
+.doc-info-grid dd[hidden],.doc-info-grid dt[hidden],.doc-info-grid [hidden]{display:none !important}
+.doc-info-path{display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; color:var(--ink); font-weight:600}
+.doc-info-dialog{width:min(92vw,430px)}
+.doc-info-dialog-head{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.doc-info-dialog-head .icon-btn{width:32px; height:32px; font-size:18px; line-height:1}
+.doc-info-dialog .doc-info-grid{font-size:13px; gap:8px 12px; padding:2px 0 4px}
+.doc-info-dialog .dialog-hint{color:var(--ink-soft)}
 #sideBackdrop{position:fixed; inset:0; z-index:65; background:rgba(15,12,8,.42); opacity:0; pointer-events:none; transition:opacity .34s var(--ease-soft); will-change:opacity}
 #sideBackdrop.show{opacity:1; pointer-events:auto}
 
 /* ---------- 主区域 ---------- */
 #main{min-width:0; margin-left:var(--side-w); padding-top:var(--topbar-h); transition:margin-left .46s var(--ease-soft)}
-body.landing #main{margin-left:0}
+body.landing #main{margin-left:0; transition:none}
 body.side-collapsed #main{margin-left:0}
 body.side-collapsed #sidebar{transform:translateX(-100%); opacity:0; pointer-events:none}
 body.landing #sidebar{display:none}
@@ -209,8 +235,9 @@ body.landing #sidebar{display:none}
 #landing{max-width:1120px; margin:0 auto; padding:clamp(34px,6vh,68px) clamp(20px,4vw,48px) 60px}
 #landing:not([hidden]) .hero-copy{animation:rise-in .55s var(--ease-soft) backwards}
 #landing:not([hidden]) .hero-drop{animation:drop-in .66s var(--ease-bounce) .05s backwards}
-#landing:not([hidden]) .features{animation:rise-in .55s var(--ease-soft) .12s backwards}
-#landing:not([hidden]) .recent:not([hidden]),#landing:not([hidden]) .landing-foot{animation:rise-in .55s var(--ease-soft) .18s backwards}
+#landing:not([hidden]) .recent:not([hidden]){animation:rise-in .55s var(--ease-soft) .08s backwards}
+#landing:not([hidden]) .features{animation:rise-in .55s var(--ease-soft) .16s backwards}
+#landing:not([hidden]) .landing-foot{animation:rise-in .55s var(--ease-soft) .22s backwards}
 .hero{display:grid; grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr); gap:clamp(28px,4vw,60px); align-items:center}
 .eyebrow{
   display:inline-flex; align-items:center; gap:8px; margin:0 0 20px; padding:6px 14px 6px 11px;
@@ -261,19 +288,22 @@ body.landing #sidebar{display:none}
 .feature h3{margin:0 0 7px; font-size:14.5px; font-weight:600; letter-spacing:.01em}
 .feature p{margin:0; font-size:12.8px; line-height:1.75; color:var(--muted)}
 
-.recent{margin-top:44px}
-.section-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px}
+.recent{margin-top:28px}
+#recentSection[hidden]{display:none !important}
+#recentSection:not([hidden]) + .features{margin-top:28px}
+.section-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px}
 .section-head h2{margin:0; font-family:var(--font-read); font-size:20px; font-weight:700; letter-spacing:.01em}
-.recent-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.section-head-actions{display:flex; align-items:center; gap:14px; flex:none}
+.recent-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
 .recent-item{display:flex; align-items:center; gap:6px; padding:6px 8px 6px 10px; background:var(--surface); border:1px solid var(--line); border-radius:12px; transition:border-color .22s ease,transform .44s var(--ease-spring),box-shadow .34s var(--ease-soft); will-change:transform}
 .recent-item:hover{border-color:var(--line-strong); box-shadow:var(--shadow-sm); transform:translateY(-2px)}
 .recent-item:active{transform:translateY(0) scale(.992)}
-.recent-open{flex:1; min-width:0; display:flex; align-items:center; gap:11px; padding:6px 4px; border:0; background:none; text-align:left}
+.recent-open{flex:1; min-width:0; display:flex; align-items:center; gap:11px; padding:6px 4px; border:0; background:none; text-align:left; color:inherit}
 .recent-badge{flex:none; width:34px; height:38px; border-radius:7px; background:var(--surface-2); border:1px solid var(--line); display:grid; place-items:center; font-family:var(--font-mono); font-size:10.5px; font-weight:700; color:var(--accent)}
-.recent-info{display:flex; flex-direction:column; gap:2px; min-width:0}
+.recent-info{display:flex; flex-direction:column; gap:2px; min-width:0; flex:1}
 .recent-name{font-size:13.5px; font-weight:500; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.recent-meta{font-size:11.5px; color:var(--muted)}
-.recent-del{flex:none; width:28px; height:28px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:17px; line-height:1; transition:background-color .2s ease,color .2s ease,transform .42s var(--ease-spring); will-change:transform}
+.recent-meta{font-size:11.5px; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.recent-del{flex:none; width:28px; height:28px; border:0; border-radius:8px; background:transparent; color:var(--ink-soft); font-size:17px; line-height:1; transition:background-color .2s ease,color .2s ease,transform .42s var(--ease-spring); will-change:transform}
 .recent-del:hover{background:var(--surface-2); color:var(--accent); transform:scale(1.12) rotate(8deg)}
 .recent-del:active{transform:scale(.86) rotate(0deg)}
 .landing-foot{margin-top:52px; text-align:center; font-size:12px; color:var(--muted); letter-spacing:.03em}
@@ -282,13 +312,7 @@ body.landing #sidebar{display:none}
 #reader{--measure:800px; max-width:calc(var(--measure) + 64px); margin:0 auto; padding:32px clamp(16px,3vw,36px) 96px}
 #reader[data-width="narrow"]{--measure:660px}
 #reader[data-width="wide"]{--measure:960px}
-.doc-meta{display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 6px 14px; font-size:12.5px; color:var(--muted)}
-.doc-file{display:inline-flex; align-items:center; gap:7px; min-width:0; max-width:100%; color:var(--ink-soft); font-weight:500}
-.doc-file-badge{flex:none; font-size:9.5px; font-weight:700; letter-spacing:.05em; background:var(--accent); color:var(--accent-ink); padding:2px 5px; border-radius:4px}
-#docPathLabel{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.meta-sep{opacity:.55}
 .paper{background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:clamp(28px,4.6vw,60px) clamp(20px,4.8vw,62px); transition:background-color .4s var(--ease-soft),border-color .4s var(--ease-soft)}
-#reader:not([hidden]) .doc-meta{animation:rise-in .48s var(--ease-soft) backwards}
 #reader:not([hidden]) .paper{animation:paper-in .6s var(--ease-bounce) backwards}
 #content.doc-enter{animation:doc-in .46s var(--ease-soft) backwards}
 .doc-end{display:flex; align-items:center; justify-content:center; gap:8px; margin-top:3.2em}
@@ -476,14 +500,18 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
 @media (max-width:760px){
   .topbar{padding:0 12px; gap:4px}
   .brand-sub{display:none}
-  .doc-chip{display:none !important}
+  .doc-chip{padding:4px 7px; margin-left:2px; max-width:44vw}
+  .doc-chip-name{display:none}
   .fontctl{display:none}
   #btnWidth{display:none}
   .seg{margin-right:0}
+  .side-foot{padding:10px 14px 12px; max-height:42vh}
 }
 @media (max-width:560px){
   .features{grid-template-columns:1fr}
   .recent-list{grid-template-columns:1fr}
+  .section-head{align-items:flex-start; flex-wrap:wrap; gap:4px 12px}
+  .section-head-actions{gap:12px}
   #btnOpen{width:36px; padding:0}
   #btnOpen .btn-label{display:none}
   .hero-actions .btn-lg{flex:1 1 auto}
@@ -499,7 +527,7 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
   *,*::before,*::after,*::backdrop{animation:none !important; transition:none !important}
   @page{size:A4; margin:16mm 15mm 18mm}
   html,body{background:#fff !important; color:#111 !important}
-  .topbar,#sidebar,#sideBackdrop,#progress,#toTop,#dropOverlay,#toast,#landing,.doc-meta,.dialog{display:none !important}
+  .topbar,#sidebar,#sideBackdrop,#progress,#toTop,#dropOverlay,#toast,#landing,.dialog{display:none !important}
   #main{margin:0 !important; padding:0 !important}
   body.landing #reader{display:none !important}
   #reader{display:block !important; max-width:none !important; padding:0 !important}
@@ -538,13 +566,33 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
   </button>
   <a class="brand" href="#" id="brandLink" aria-label="墨读 · 返回首页">
-    <span class="brand-seal" aria-hidden="true">墨</span>
+    <span class="brand-seal" aria-hidden="true">
+        <svg viewBox="0 0 64 64" focusable="false">
+          <defs><mask id="moduSealMask" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+            <rect x="4.6" y="4.6" width="54.8" height="54.8" rx="13.5" fill="#fff"/>
+            <g transform="translate(32 34.6) scale(1.16) translate(-32 -33.8)">
+              <path fill="#000" d="M17.4 16.4 C18.8 16.1 20.0 17.0 21.0 18.8 L24.4 25.2 C26.2 24.8 28.8 24.6 32 24.6 C35.2 24.6 37.8 24.8 39.6 25.2 L43.0 18.8 C44.0 17.0 45.2 16.1 46.6 16.4 C48.6 17.0 49.7 21.2 50.3 27.4 C52.1 31.2 53.0 34.8 52.7 38.4 C52.4 43.4 49.7 47.8 45.0 50.6 C41.6 52.5 37.2 53.6 32 54.0 C26.8 53.6 22.4 52.5 19.0 50.6 C14.3 47.8 11.6 43.4 11.3 38.4 C11.0 34.8 11.9 31.2 13.7 27.4 C14.3 21.2 15.4 17.0 17.4 16.4 Z"/>
+              <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke-width="2.5" d="M25.4 34.6 L26.6 28.8 L32 33.2 L37.4 28.8 L38.6 34.6"/>
+                <path stroke-width="2.2" d="M11.2 37.6 L17.4 39.6"/>
+                <path stroke-width="2.0" d="M11.9 43.2 L17.5 42.8"/>
+                <path stroke-width="2.2" d="M52.8 37.6 L46.6 39.6"/>
+                <path stroke-width="2.0" d="M52.1 43.2 L46.5 42.8"/>
+              </g>
+              <path fill="#fff" d="M23.8 40.6 C25.0 38.0 28.3 37.4 29.6 39.4 C28.5 41.9 25.4 42.5 23.8 40.6 Z"/>
+              <path fill="#fff" d="M40.2 40.6 C39.0 38.0 35.7 37.4 34.4 39.4 C35.5 41.9 38.6 42.5 40.2 40.6 Z"/>
+            </g>
+          </mask></defs>
+          <rect x="4.6" y="4.6" width="54.8" height="54.8" rx="13.5" fill="currentColor" mask="url(#moduSealMask)"/>
+          <g transform="translate(32 34.6) scale(1.16) translate(-32 -33.8)"><path class="seal-nose" fill="#B23E2A" d="M30.2 44.8 Q32 44.1 33.8 44.8 Q33.4 46.9 32 48.0 Q30.6 46.9 30.2 44.8 Z"/></g>
+        </svg>
+      </span>
     <span class="brand-text"><span class="brand-name">墨读</span><span class="brand-sub">Markdown 阅读器</span></span>
   </a>
-  <div class="doc-chip" id="docChip" hidden>
-    <span class="doc-chip-badge">MD</span>
+  <button type="button" class="doc-chip" id="docChip" hidden aria-haspopup="dialog" aria-controls="docInfoDialog" aria-expanded="false" title="查看文档信息">
+    <span class="doc-chip-badge" aria-hidden="true">MD</span>
     <span class="doc-chip-name" id="docChipName"></span>
-  </div>
+  </button>
   <div class="topbar-spacer"></div>
   <div class="tools" role="toolbar" aria-label="阅读设置">
     <div class="seg" id="themeSeg" role="group" aria-label="主题">
@@ -573,11 +621,22 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
 <aside id="sidebar" aria-label="文档目录">
   <div class="side-inner">
     <div class="side-head"><span class="side-title">目录</span></div>
-    <nav id="toc" aria-label="文章目录"></nav>
-    <p class="side-empty" id="tocEmpty" hidden>这篇文档里没有带标题的章节</p>
-    <section id="docsBlock" hidden>
-      <div class="side-head side-head-sub"><span class="side-title">已载入文档</span><span class="side-count" id="docCount">0</span></div>
-      <ul id="docList"></ul>
+    <div class="side-scroll" id="sideScroll">
+      <nav id="toc" aria-label="文章目录"></nav>
+      <p class="side-empty" id="tocEmpty" hidden>这篇文档里没有带标题的章节</p>
+      <section id="docsBlock" hidden>
+        <div class="side-head side-head-sub"><span class="side-title">已载入文档</span><span class="side-count" id="docCount">0</span></div>
+        <ul id="docList"></ul>
+      </section>
+    </div>
+    <section class="side-foot" id="docInfo" aria-labelledby="docInfoTitle">
+      <h2 class="doc-info-title" id="docInfoTitle">文档信息</h2>
+      <dl class="doc-info-grid">
+        <dt>文件</dt><dd class="doc-info-path" id="docPathLabel" data-doc-info="path"></dd>
+        <dt>篇幅</dt><dd><span id="statWords" data-doc-info="words"></span> · <span id="statTime" data-doc-info="time"></span></dd>
+        <dt data-doc-info-row="width" hidden>版心</dt><dd data-doc-info-row="width" hidden><span id="statWidth" data-doc-info="width"></span></dd>
+        <dt data-doc-info-row="mtime" hidden>更新</dt><dd data-doc-info-row="mtime" hidden><time id="statMtime" data-doc-info="mtime"></time></dd>
+      </dl>
     </section>
   </div>
 </aside>
@@ -627,6 +686,17 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
         </div>
       </div>
 
+      <section class="recent" id="recentSection" aria-labelledby="recentHeading" hidden>
+        <div class="section-head">
+          <h2 id="recentHeading" tabindex="-1">最近阅读</h2>
+          <div class="section-head-actions">
+            <button type="button" class="link-btn" id="btnRecentMore" aria-expanded="false" hidden>查看全部</button>
+            <button type="button" class="link-btn" id="btnClearRecent">清空记录</button>
+          </div>
+        </div>
+        <ul class="recent-list" id="recentList"></ul>
+      </section>
+
       <section class="features" aria-label="功能特性">
         <div class="feature"><span class="feature-no">01</span><h3>自动目录</h3><p>按标题层级生成大纲，滚动时高亮当前章节，长文档不迷路。</p></div>
         <div class="feature"><span class="feature-no">02</span><h3>代码高亮</h3><p>常见编程语言自动识别着色，每个代码块都能一键复制。</p></div>
@@ -638,23 +708,11 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
         <div class="feature"><span class="feature-no">08</span><h3>最近阅读</h3><p>读过的文档自动留档在本机，下次打开直接接着看。</p></div>
       </section>
 
-      <section class="recent" id="recentSection" hidden>
-        <div class="section-head"><h2>最近阅读</h2><button type="button" class="link-btn" id="btnClearRecent">清空记录</button></div>
-        <div class="recent-list" id="recentList"></div>
-      </section>
-
       <footer class="landing-foot">墨读 · 在浏览器里读 Markdown —— 所有内容只在你的设备上处理</footer>
     </section>
 
     <!-- 阅读视图 -->
     <article id="reader" data-width="standard" hidden>
-      <div class="doc-meta">
-        <span class="doc-file"><span class="doc-file-badge">MD</span><span id="docPathLabel"></span></span>
-        <span class="meta-sep">·</span><span id="statWords"></span>
-        <span class="meta-sep">·</span><span id="statTime"></span>
-        <span id="statWidth" hidden></span>
-        <span id="statMtime" hidden></span>
-      </div>
       <div class="paper">
         <div id="content" class="markdown-body"></div>
         <div class="doc-end" aria-hidden="true"><span></span><i></i><span></span></div>
@@ -689,6 +747,22 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
       <button type="button" class="btn btn-ghost" id="pasteCancel">取消</button>
       <button type="submit" class="btn btn-primary">渲染文档</button>
     </div>
+  </form>
+</dialog>
+
+<dialog id="docInfoDialog" class="dialog doc-info-dialog" aria-labelledby="docInfoDialogTitle">
+  <form method="dialog">
+    <div class="doc-info-dialog-head">
+      <h3 id="docInfoDialogTitle">文档信息</h3>
+      <button type="button" class="icon-btn" id="docInfoClose" aria-label="关闭文档信息" title="关闭">×</button>
+    </div>
+    <dl class="doc-info-grid">
+      <dt>文件</dt><dd class="doc-info-path" data-doc-info="path"></dd>
+      <dt>篇幅</dt><dd><span data-doc-info="words"></span> · <span data-doc-info="time"></span></dd>
+      <dt data-doc-info-row="width">版心</dt><dd data-doc-info-row="width"><span data-doc-info="width"></span></dd>
+      <dt data-doc-info-row="mtime">更新</dt><dd data-doc-info-row="mtime"><time data-doc-info="mtime"></time></dd>
+    </dl>
+    <p class="dialog-hint">文档信息常驻在左侧目录栏底部；折叠侧栏或在移动端阅读时，可随时点顶栏的文档标签查看。</p>
   </form>
 </dialog>
 
@@ -838,11 +912,22 @@ window.__DOC__ = {
     return el;
   }
   function formatNum(n){ try{ return Number(n).toLocaleString('zh-CN'); }catch(e){ return String(n); } }
+  function formatMtime(ms){
+    if(!ms) return '';
+    var d = new Date(ms);
+    if(isNaN(d.getTime())) return '';
+    function p(n){ return n < 10 ? '0' + n : String(n); }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
 
   var MD_EXT = /\.(md|markdown|mdown|mkd|txt)$/i;
   var IMG_EXT = /\.(png|jpe?g|gif|webp|svg|bmp|avif|ico)$/i;
   var LS_PREFS = 'modu.prefs.v1';
-  var LS_RECENT = 'modu.recent.v1';
+  var LS_RECENT = 'modu.recent.v2';
+  var LS_RECENT_LEGACY = 'modu.recent.v1';
+  var LS_PROGRESS = 'modu.progress.v1';
+  var RECENT_MAX = 10;
+  var RECENT_VISIBLE_LIMIT = 4;
 
   /* ---------- DOM 引用 ---------- */
   var body = document.body;
@@ -850,7 +935,9 @@ window.__DOC__ = {
   var progressEl = $('#progress'), progressBar = $('#progressBar');
   var landing = $('#landing'), reader = $('#reader'), contentEl = $('#content');
   var docChip = $('#docChip'), docChipName = $('#docChipName');
+  var docInfoDialog = $('#docInfoDialog'), docInfoClose = $('#docInfoClose');
   var docPathLabel = $('#docPathLabel'), statWords = $('#statWords'), statTime = $('#statTime'), statWidth = $('#statWidth'), statMtime = $('#statMtime');
+  var sideScroll = $('#sideScroll');
   var tocEl = $('#toc'), tocEmpty = $('#tocEmpty'), docsBlock = $('#docsBlock'), docCount = $('#docCount'), docList = $('#docList');
   var sideBackdrop = $('#sideBackdrop');
   var recentSection = $('#recentSection'), recentList = $('#recentList');
@@ -880,14 +967,60 @@ window.__DOC__ = {
   }
   function savePrefs(){ try{ localStorage.setItem(LS_PREFS, JSON.stringify(prefs)); }catch(e){} }
 
-  function loadRecent(){
-    try{
-      var arr = JSON.parse(localStorage.getItem(LS_RECENT) || '[]');
-      if(!Array.isArray(arr)) return [];
-      return arr.filter(function(r){ return r && typeof r.name === 'string' && typeof r.content === 'string'; }).slice(0, 12);
-    }catch(e){ return []; }
+  function normalizeRecentPath(p){
+    return String(p || '').replace(/\\/g, '/').replace(/\/+/g, '/').replace(/\/+$/, '').toLowerCase();
   }
-  function saveRecent(){ try{ localStorage.setItem(LS_RECENT, JSON.stringify(state.recent)); }catch(e){} }
+  function recentEntryKey(r){ return normalizeRecentPath(r && (r.path || r.name)); }
+  var recentNeedsMigration = false;
+  function loadRecent(){
+    var arr = [];
+    try{
+      var rawV2 = localStorage.getItem(LS_RECENT);
+      if(rawV2 !== null){
+        var parsed = JSON.parse(rawV2);
+        arr = parsed && parsed.version === 2 && Array.isArray(parsed.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
+      }else{
+        var rawV1 = localStorage.getItem(LS_RECENT_LEGACY);
+        var arrV1 = rawV1 ? JSON.parse(rawV1) : [];
+        if(Array.isArray(arrV1) && arrV1.length){
+          recentNeedsMigration = true;
+          arr = arrV1.map(function(r){
+            if(!r || typeof r !== 'object') return null;
+            return { name: r.name, path: r.name, content: r.content, at: r.at, mtime: '' };
+          });
+        }
+      }
+    }catch(e){ arr = []; }
+    var seen = {};
+    var out = [];
+    arr.forEach(function(r){
+      if(!r || typeof r.name !== 'string' || typeof r.content !== 'string' || !r.content) return;
+      if(r.content.length > 300000) return;
+      var p = typeof r.path === 'string' && r.path ? r.path : r.name;
+      var key = normalizeRecentPath(p);
+      if(!key || seen[key]) return;
+      seen[key] = true;
+      out.push({ name: r.name, path: p, content: r.content, at: Number(r.at) || Date.now(), mtime: typeof r.mtime === 'string' ? r.mtime : '' });
+    });
+    out.sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
+    return out.slice(0, RECENT_MAX);
+  }
+  function saveRecent(){
+    try{
+      localStorage.setItem(LS_RECENT, JSON.stringify({ version: 2, items: state.recent }));
+      localStorage.removeItem(LS_RECENT_LEGACY);
+    }catch(e){}
+  }
+  function loadProgressMap(){
+    try{
+      var obj = JSON.parse(localStorage.getItem(LS_PROGRESS) || '{}');
+      return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+    }catch(e){ return {}; }
+  }
+  var progressMap = loadProgressMap();
+  function saveProgressMap(){
+    try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(progressMap)); }catch(e){}
+  }
 
   var state = {
     docs: new Map(),
@@ -899,6 +1032,64 @@ window.__DOC__ = {
     recent: loadRecent(),
     lastEncoding: null
   };
+  var recentExpanded = false;
+  if(recentNeedsMigration) saveRecent();
+  var docInfoState = { path:'', title:'', words:'', time:'', width:'', mtime:'', mtimeDt:'' };
+
+  /* ---------- 侧栏文档信息区 ---------- */
+  function paintDocInfo(){
+    docPathLabel.textContent = docInfoState.path;
+    docPathLabel.title = docInfoState.title || docInfoState.path;
+    statWords.textContent = docInfoState.words;
+    statTime.textContent = docInfoState.time;
+    var hasWidth = !!docInfoState.width;
+    statWidth.textContent = docInfoState.width;
+    statWidth.hidden = !hasWidth;
+    var hasMtime = !!docInfoState.mtime;
+    docInfoState.mtimeDt = '';
+    if(hasMtime){
+      var d = new Date(String(docInfoState.mtime).replace(/\//g, '-').replace(' ', 'T'));
+      if(!isNaN(d.getTime())) docInfoState.mtimeDt = d.toISOString().slice(0, 16);
+    }
+    statMtime.textContent = docInfoState.mtime;
+    statMtime.hidden = !hasMtime;
+    $$('[data-doc-info-row="width"]').forEach(function(el){ el.hidden = !hasWidth; });
+    $$('[data-doc-info-row="mtime"]').forEach(function(el){ el.hidden = !hasMtime; });
+    $$('[data-doc-info="path"]').forEach(function(el){
+      if(el === docPathLabel) return;
+      el.textContent = docInfoState.path;
+      el.title = docInfoState.title || docInfoState.path;
+    });
+    $$('[data-doc-info="words"]').forEach(function(el){ if(el !== statWords) el.textContent = docInfoState.words; });
+    $$('[data-doc-info="time"]').forEach(function(el){ if(el !== statTime) el.textContent = docInfoState.time; });
+    $$('[data-doc-info="width"]').forEach(function(el){ if(el !== statWidth) el.textContent = docInfoState.width; });
+    $$('[data-doc-info="mtime"]').forEach(function(el){
+      if(el !== statMtime) el.textContent = docInfoState.mtime;
+      if(docInfoState.mtimeDt) el.setAttribute('datetime', docInfoState.mtimeDt);
+      else el.removeAttribute('datetime');
+    });
+  }
+  function openDocInfo(){
+    if(!docInfoDialog) return;
+    if(typeof docInfoDialog.showModal !== 'function'){ toast('当前浏览器不支持文档信息弹窗'); return; }
+    if(docInfoDialog.open) return;
+    try{
+      docInfoDialog.showModal();
+      docChip.setAttribute('aria-expanded', 'true');
+    }catch(e){}
+  }
+  function closeDocInfo(){
+    if(!docInfoDialog || !docInfoDialog.open) return;
+    try{ docInfoDialog.close(); }catch(e){}
+  }
+  if(docInfoDialog){
+    docInfoDialog.addEventListener('close', function(){
+      docChip.setAttribute('aria-expanded', 'false');
+      if(!body.classList.contains('landing') && !docChip.hidden){
+        try{ docChip.focus(); }catch(e){}
+      }
+    });
+  }
 
   /* ---------- 偏好应用 ---------- */
   function applyPrefs(){
@@ -1472,12 +1663,12 @@ window.__DOC__ = {
   /* ---------- 版心读数（WCAG 2.2 SC 1.4.8 为 AAA 级：每行建议 ≤ 80 字符 / 40 个汉字） ---------- */
   function updateWidthStat(){
     if(!statWidth) return;
-    if(body.classList.contains('landing') || reader.hidden){ statWidth.hidden = true; return; }
-    var w = contentEl.clientWidth;
-    if(!w){ statWidth.hidden = true; return; }
+    var visible = !body.classList.contains('landing') && !reader.hidden;
+    var w = visible ? contentEl.clientWidth : 0;
+    if(!w){ docInfoState.width = ''; paintDocInfo(); return; }
     var cpl = Math.floor(w / prefs.fontSize);
-    statWidth.hidden = false;
-    statWidth.textContent = '· 版心约 ' + cpl + ' 字/行（' + (cpl <= 40 ? '符合 WCAG 1.4.8（AAA）建议' : '超出 WCAG 1.4.8 的 40 字建议') + '）';
+    docInfoState.width = '约 ' + cpl + ' 字/行（' + (cpl <= 40 ? '符合 WCAG 1.4.8（AAA）建议' : '超出 WCAG 1.4.8 的 40 字建议') + '）';
+    paintDocInfo();
   }
 
   /* ---------- 字数统计 ---------- */
@@ -1526,15 +1717,17 @@ window.__DOC__ = {
       buildToc(info.headings);
       state.headings = info.headings;
       var words = countWords(plain);
-      statWords.textContent = formatNum(words) + ' 字';
-      statTime.textContent = '约 ' + Math.max(1, Math.round(words / 400)) + ' 分钟';
-      if(statMtime){
-        if(doc.mtime){ statMtime.hidden = false; statMtime.textContent = '· 修改于 ' + doc.mtime; }
-        else { statMtime.hidden = true; statMtime.textContent = ''; }
-      }
-      docPathLabel.textContent = doc.rel || doc.name;
-      docPathLabel.title = doc.path || doc.name;
+      var displayPath = doc.path || doc.rel || doc.name;
+      docInfoState.path = displayPath;
+      docInfoState.title = doc.path || doc.name;
+      docInfoState.words = formatNum(words) + ' 字';
+      docInfoState.time = '约 ' + Math.max(1, Math.round(words / 400)) + ' 分钟';
+      docInfoState.width = '';
+      docInfoState.mtime = doc.mtime || '';
+      paintDocInfo();
       docChipName.textContent = doc.name;
+      docChip.setAttribute('aria-label', '查看文档信息：' + displayPath + '，' + docInfoState.words + '，' + docInfoState.time);
+      docChip.title = '查看文档信息：' + displayPath;
       document.title = doc.name + ' · 墨读';
       updateWidthStat();
       updateScrollState();
@@ -1553,6 +1746,7 @@ window.__DOC__ = {
   var activeTocId = null;
   function buildToc(headings){
     tocEl.replaceChildren();
+    if(sideScroll) sideScroll.scrollTop = 0;
     activeTocId = null;
     var list = headings.filter(function(h){ return h.level <= 4; });
     tocEmpty.hidden = list.length > 0;
@@ -1621,34 +1815,76 @@ window.__DOC__ = {
     function p(n){ return n < 10 ? '0' + n : String(n); }
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
-  function addRecent(name, content){
+  function recentPathTail(p){
+    var parts = String(p || '').replace(/\\/g, '/').split('/').filter(Boolean);
+    if(parts.length <= 1) return '';
+    return parts.slice(0, -1).slice(-2).join(' / ');
+  }
+  function recentMeta(r){
+    var bits = [];
+    var tail = recentPathTail(r.path || r.name);
+    if(tail) bits.push(tail);
+    bits.push(formatNum(countWords(r.content)) + ' 字');
+    bits.push(timeAgo(r.at));
+    bits.push('离线快照');
+    return bits.join(' · ');
+  }
+  function updateRecentToggle(){
+    var more = $('#btnRecentMore');
+    var clear = $('#btnClearRecent');
+    var count = state.recent.length;
+    if(more){
+      more.hidden = count <= RECENT_VISIBLE_LIMIT;
+      more.textContent = recentExpanded ? '收起' : '查看全部（' + count + '）';
+      more.setAttribute('aria-expanded', recentExpanded ? 'true' : 'false');
+    }
+    if(clear) clear.hidden = count === 0;
+  }
+  function addRecent(name, content, meta){
+    meta = meta || {};
     if(!content || content.length > 300000) return;
+    var p = meta.path || name;
+    var key = normalizeRecentPath(p);
+    if(!key) return;
     var i = -1;
-    for(var k = 0; k < state.recent.length; k++){ if(state.recent[k].name === name){ i = k; break; } }
+    for(var k = 0; k < state.recent.length; k++){
+      if(recentEntryKey(state.recent[k]) === key){ i = k; break; }
+    }
     if(i >= 0) state.recent.splice(i, 1);
-    state.recent.unshift({ name: name, content: content, at: Date.now() });
+    state.recent.unshift({ name: name, path: p, content: content, at: Date.now(), mtime: meta.mtime || '' });
     var total = 0;
     for(var j = 0; j < state.recent.length; j++) total += state.recent[j].content.length;
-    while(state.recent.length > 10 || (total > 800000 && state.recent.length > 1)){
+    while(state.recent.length > RECENT_MAX || (total > 800000 && state.recent.length > 1)){
       var rm = state.recent.pop();
       total -= rm.content.length;
+      var rmKey = recentEntryKey(rm);
+      if(rmKey && progressMap[rmKey]){ delete progressMap[rmKey]; saveProgressMap(); }
     }
     saveRecent();
     if(!body.classList.contains('landing')) return;
     renderRecent();
   }
   function renderRecent(){
-    recentSection.hidden = state.recent.length === 0;
+    var count = state.recent.length;
+    recentSection.hidden = count === 0;
     recentList.replaceChildren();
-    state.recent.forEach(function(r, idx){
-      var item = mk('div', 'recent-item');
+    if(!count){
+      recentExpanded = false;
+      updateRecentToggle();
+      return;
+    }
+    if(count <= RECENT_VISIBLE_LIMIT) recentExpanded = false;
+    var visible = recentExpanded ? state.recent : state.recent.slice(0, RECENT_VISIBLE_LIMIT);
+    visible.forEach(function(r, idx){
+      var item = mk('li', 'recent-item');
       var openBtn = mk('button', 'recent-open');
       openBtn.type = 'button';
       openBtn.dataset.idx = String(idx);
+      openBtn.title = (r.path || r.name) + (r.mtime ? ' · 修改于 ' + r.mtime : '') + ' · 离线快照';
       openBtn.appendChild(mk('span', 'recent-badge', 'MD'));
       var info = mk('span', 'recent-info');
       info.appendChild(mk('span', 'recent-name', r.name));
-      info.appendChild(mk('span', 'recent-meta', formatNum(countWords(r.content)) + ' 字 · ' + timeAgo(r.at)));
+      info.appendChild(mk('span', 'recent-meta', recentMeta(r)));
       openBtn.appendChild(info);
       var del = mk('button', 'recent-del', '×');
       del.type = 'button';
@@ -1658,6 +1894,53 @@ window.__DOC__ = {
       item.appendChild(openBtn);
       item.appendChild(del);
       recentList.appendChild(item);
+    });
+    updateRecentToggle();
+  }
+
+  /* ---------- 阅读进度（按文件路径保存滚动比例） ---------- */
+  var progressSaveTimer = null;
+  function currentDocIdentity(){
+    if(!state.currentKey) return '';
+    var doc = state.docs.get(state.currentKey);
+    return doc ? normalizeRecentPath(doc.path || doc.rel || doc.name) : '';
+  }
+  function saveCurrentProgress(){
+    if(body.classList.contains('landing') || reader.hidden) return;
+    var key = currentDocIdentity();
+    if(!key) return;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var y = window.scrollY || window.pageYOffset || 0;
+    var ratio = max > 20 ? Math.min(1, Math.max(0, y / max)) : 0;
+    if(ratio < 0.01){
+      if(progressMap[key]){ delete progressMap[key]; saveProgressMap(); }
+    }else{
+      progressMap[key] = { ratio: Math.round(ratio * 10000) / 10000, at: Date.now() };
+      saveProgressMap();
+    }
+  }
+  function flushProgress(){
+    if(progressSaveTimer){ clearTimeout(progressSaveTimer); progressSaveTimer = null; }
+    saveCurrentProgress();
+  }
+  function scheduleProgressSave(){
+    if(progressSaveTimer) return;
+    progressSaveTimer = setTimeout(function(){ progressSaveTimer = null; saveCurrentProgress(); }, 220);
+  }
+  function restoreProgressFor(doc){
+    var key = normalizeRecentPath(doc && (doc.path || doc.rel || doc.name));
+    var p = key ? progressMap[key] : null;
+    if(!p || !(p.ratio > 0.01)) return;
+    requestAnimationFrame(function(){
+      if(!state.currentKey || state.currentKey !== doc.key) return;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      if(max > 20){
+        var prevBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = 'auto';
+        window.scrollTo(0, Math.round(max * p.ratio));
+        document.documentElement.style.scrollBehavior = prevBehavior;
+      }
+      updateScrollState();
     });
   }
 
@@ -1671,12 +1954,15 @@ window.__DOC__ = {
     body.classList.toggle('side-collapsed', !prefs.sidebar);
   }
   function showLanding(){
+    flushProgress();
     body.classList.add('landing');
     body.classList.remove('side-open');
     sideBackdrop.classList.remove('show');
+    if(docInfoDialog && docInfoDialog.open) closeDocInfo();
     landing.hidden = false;
     reader.hidden = true;
     docChip.hidden = true;
+    docChip.setAttribute('aria-expanded', 'false');
     progressEl.style.opacity = '0';
     progressBar.style.width = '0%';
     state.currentKey = null;
@@ -1684,6 +1970,7 @@ window.__DOC__ = {
     activeTocId = null;
     toTop.classList.remove('show');
     document.title = '墨读 · Markdown 阅读器';
+    recentExpanded = false;
     renderRecent();
     window.scrollTo(0, 0);
   }
@@ -1729,7 +2016,7 @@ window.__DOC__ = {
     progressBar.style.width = (p * 100).toFixed(1) + '%';
     var onLanding = body.classList.contains('landing');
     toTop.classList.toggle('show', !onLanding && y > 520);
-    if(!onLanding) updateActiveHeading();
+    if(!onLanding){ updateActiveHeading(); scheduleProgressSave(); }
   }
   var scrollTicking = false;
   window.addEventListener('scroll', function(){
@@ -1737,6 +2024,10 @@ window.__DOC__ = {
     scrollTicking = true;
     requestAnimationFrame(function(){ scrollTicking = false; updateScrollState(); });
   }, { passive: true });
+  window.addEventListener('pagehide', flushProgress);
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'hidden') flushProgress();
+  });
   var resizeTimer = null;
   window.addEventListener('resize', function(){
     clearTimeout(resizeTimer);
@@ -1802,7 +2093,9 @@ window.__DOC__ = {
     showReader();
     renderDoc(doc);
     renderDocList();
+    addRecent(inj.name, inj.text, { path: doc.path, mtime: inj.mtime || '' });
     window.scrollTo(0, 0);
+    restoreProgressFor(doc);
     closeDrawer();
     return true;
   }
@@ -1836,26 +2129,31 @@ window.__DOC__ = {
       return '';
     }).then(function(t){ doc.text = t; });
     return ready.then(function(){
+      flushProgress();
       state.currentKey = key;
       showReader();
       renderDoc(doc);
       renderDocList();
       if(!opts.keepScroll) window.scrollTo(0, 0);
-      if(doc.file && !doc.recentSaved){ doc.recentSaved = true; addRecent(doc.name, doc.text); }
+      if(doc.file && doc.text) addRecent(doc.name, doc.text, { path: doc.path || doc.name, mtime: doc.mtime || '' });
+      if(opts.restoreProgress) restoreProgressFor(doc);
       closeDrawer();
     });
   }
   function openText(name, content, opts){
     opts = opts || {};
     clearLibrary();
-    var key = name.toLowerCase();
-    state.docs.set(key, { key: key, path: name, rel: name, name: name, dir: '', file: null, text: content });
+    var p = opts.path || name;
+    var key = normalizeRecentPath(p);
+    var doc = { key: key, path: p, rel: p, name: name, dir: dirOf(p), file: null, text: content, mtime: opts.mtime || '' };
+    state.docs.set(key, doc);
     state.currentKey = key;
     showReader();
-    renderDoc(state.docs.get(key));
+    renderDoc(doc);
     renderDocList();
     window.scrollTo(0, 0);
-    if(!opts.skipRecent) addRecent(name, content);
+    if(!opts.skipRecent) addRecent(name, content, { path: p, mtime: opts.mtime || '' });
+    if(opts.restoreProgress) restoreProgressFor(doc);
     closeDrawer();
   }
 
@@ -1884,7 +2182,8 @@ window.__DOC__ = {
       var rel = root ? x.path.slice(root.length + 1) : x.path;
       state.docs.set(key, {
         key: key, path: x.path, rel: rel || baseName(x.path), name: baseName(x.path),
-        dir: dirOf(x.path), file: x.file, text: null
+        dir: dirOf(x.path), file: x.file, text: null,
+        mtime: formatMtime(x.file && x.file.lastModified)
       });
     });
     imgList.forEach(function(x){
@@ -2119,31 +2418,55 @@ window.__DOC__ = {
     toast('版心宽度：' + names[prefs.width] + '（约 ' + cpl + ' 字/行，' + (cpl <= 40 ? '符合 WCAG 1.4.8（AAA）的 40 字建议' : '超过 WCAG 1.4.8 的 40 字建议') + '）', 2800);
   });
 
+  // 顶栏文档标签：折叠侧栏 / 移动端查看文档信息
+  docChip.addEventListener('click', openDocInfo);
+  if(docInfoClose) docInfoClose.addEventListener('click', closeDocInfo);
+
   // 最近阅读
   recentList.addEventListener('click', function(e){
     var del = e.target.closest ? e.target.closest('.recent-del') : null;
     if(del){
       var idx = Number(del.dataset.idx);
+      var removed = state.recent[idx];
+      if(!removed) return;
+      var removedKey = recentEntryKey(removed);
       state.recent.splice(idx, 1);
+      if(removedKey && progressMap[removedKey]){ delete progressMap[removedKey]; saveProgressMap(); }
       saveRecent();
       renderRecent();
       toast('已从最近阅读中移除');
+      if(state.recent.length){
+        var next = $$('.recent-open', recentList)[Math.min(idx, state.recent.length - 1)];
+        if(next){ try{ next.focus(); }catch(err){} }
+      }else{
+        try{ $('#landingOpen').focus(); }catch(err){}
+      }
       return;
     }
     var open = e.target.closest ? e.target.closest('.recent-open') : null;
     if(open){
       var i = Number(open.dataset.idx);
       var r = state.recent[i];
-      if(r) openText(r.name, r.content, {});
+      if(r) openText(r.name, r.content, { path: r.path, mtime: r.mtime, restoreProgress: true });
     }
+  });
+  var btnRecentMore = $('#btnRecentMore');
+  if(btnRecentMore) btnRecentMore.addEventListener('click', function(){
+    recentExpanded = !recentExpanded;
+    renderRecent();
+    try{ btnRecentMore.focus(); }catch(e){}
   });
   $('#btnClearRecent').addEventListener('click', function(){
     if(!state.recent.length) return;
-    if(window.confirm('清空「最近阅读」记录？已保存的文档内容会从本机浏览器中移除。')){
+    if(window.confirm('清空「最近阅读」记录？\n\n这会移除浏览器里保存的离线快照与阅读位置。磁盘上的缓存 HTML 文件不会被浏览器直接删除，可运行 scripts/clean.ps1 -Cache 清理（启动器最多保留 60 份缓存）。')){
       state.recent = [];
+      recentExpanded = false;
+      progressMap = {};
       saveRecent();
+      saveProgressMap();
       renderRecent();
-      toast('已清空最近阅读');
+      try{ $('#landingOpen').focus(); }catch(err){}
+      toast('已清空最近阅读；磁盘缓存可用 scripts/clean.ps1 -Cache 清理', 3400);
     }
   });
 
@@ -2195,6 +2518,7 @@ window.__DOC__ = {
     var tag = t && t.tagName ? t.tagName.toLowerCase() : '';
     if(tag === 'input' || tag === 'textarea' || (t && t.isContentEditable)) return;
     if(pasteDialog && pasteDialog.open) return;
+    if(docInfoDialog && docInfoDialog.open) return;
     if((e.key === 's' || e.key === 'S') && !body.classList.contains('landing')){
       e.preventDefault();
       toggleSidebar();

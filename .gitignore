@@ -6,6 +6,9 @@ playwright-report/
 blob-report/
 .playwright/
 
+# Local markdown issue tracker (Matt skills)
+.scratch/
+
 # Logs & OS/editor noise
 *.log
 *.tmp
