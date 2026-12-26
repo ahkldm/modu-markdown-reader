@@ -47,6 +47,5 @@ npm test                 # Playwright：Chromium / Firefox / WebKit（Windows �
 
 1. 更新 `package.json` 的 `version` 与 `CHANGELOG.md`。
 2. 运行 `npm run verify` 与 `npm test`，确认可复现 SHA-256 与跨浏览器冒烟通过。
-3. 运行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-release.ps1`，生成 `dist/` 下的 zip、`viewer.html` 与 `SHA256SUMS.txt`。
-4. 提交并打标签：`git tag -a vX.Y.Z -m "vX.Y.Z"`，推送分支与标签。
-5. 在 GitHub Releases 新建对应标签的 Release，上传 `viewer.html`、`modu-markdown-reader-windows-vX.Y.Z.zip`、`SHA256SUMS.txt`，并粘贴更新日志。
+3. 提交并打标签：`git tag -a vX.Y.Z -m "vX.Y.Z"`，推送分支与标签。标签 `v*` 会触发 GitHub Actions：Windows 作业自动构建、校验、打包并上传 `viewer.html`、`modu-markdown-reader-windows-vX.Y.Z.zip`、`SHA256SUMS.txt`；`release` 作业在 CI 通过后用这些资产创建 GitHub Release。
+4. 如需本地产出发布资产（例如离线发布或检查 zip 内容），运行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-release.ps1`，产物在 `dist/`。

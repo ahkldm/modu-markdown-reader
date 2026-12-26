@@ -9,7 +9,9 @@ const buildDir = __dirname;
 const repoRoot = path.resolve(buildDir, '..');
 const outPath = path.resolve(process.argv[2] || path.join(repoRoot, 'dist', 'viewer.html'));
 
-const tpl = fs.readFileSync(path.join(buildDir, 'template.html'), 'utf8');
+// 统一换行为 LF，保证 Windows/macOS/Linux 检出（CRLF 或 LF）构建出相同字节。
+const readText = name => fs.readFileSync(path.join(buildDir, name), 'utf8').replace(/\r\n?/g, '\n');
+const tpl = readText('template.html');
 
 // 阻止运行时外部资源回流：样式表/脚本必须内联，字体与依赖只能来自 build/。
 if (/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']https?:/i.test(tpl)) {
@@ -22,13 +24,13 @@ for (const banned of ['miaoda.feishu.cn', 'fastly.jsdelivr.net', 'cdn.jsdelivr.n
   if (tpl.includes(banned)) throw new Error('template.html still references ' + banned);
 }
 const esc = s => s.replace(/<\/script/gi, '<\\/script');
-const readVendor = name => esc(fs.readFileSync(path.join(buildDir, name), 'utf8'));
+const readVendor = name => esc(readText(name));
 const marked = readVendor('marked.min.js');
 const hljs = readVendor('highlight.min.js');
 const katex = readVendor('katex.min.js');
 const purify = readVendor('purify.min.js');
 const mermaid = readVendor('mermaid.min.js');
-let katexCss = fs.readFileSync(path.join(buildDir, 'katex.min.css'), 'utf8');
+let katexCss = readText('katex.min.css');
 
 const fontRe = /src:url\(fonts\/([A-Za-z0-9_\-]+)\.woff2\)\s*format\("woff2"\),url\(fonts\/[^)]+\.woff\)\s*format\("woff"\),url\(fonts\/[^)]+\.ttf\)\s*format\("truetype"\)/g;
 let fontHits = 0;
