@@ -1,4 +1,4 @@
-﻿# Modu Markdown Reader - Windows launcher
+﻿# Yinli Markdown Reader - Windows launcher
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File mdview.ps1 <path-to-md> [-NoOpen]
 # Without arguments: opens the viewer landing page (drag & drop / pick file); with -NoOpen prints its path.
 # Layout support:

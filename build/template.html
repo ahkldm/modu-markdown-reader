@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="墨读 —— 在浏览器里把 .md 文件像 PDF 一样打开阅读：自动目录、代码高亮、三种纸色、一键导出 PDF。文档只在本地处理。">
-<title>墨读 · Markdown 阅读器</title>
+<meta name="description" content="墨印狸奴（Yinli）—— 在浏览器里把 .md 文件像 PDF 一样打开阅读：自动目录、代码高亮、三种纸色、一键导出 PDF。文档只在本地处理。">
+<title>墨印狸奴 · Yinli Markdown Reader</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4.6' y='4.6' width='54.8' height='54.8' rx='13.5' fill='%2327231C'/%3E%3Cg transform='translate(32 34.6) scale(1.16) translate(-32 -33.8)'%3E%3Cpath fill='%23F3EEE3' d='M17.4 16.4 C18.8 16.1 20.0 17.0 21.0 18.8 L24.4 25.2 C26.2 24.8 28.8 24.6 32 24.6 C35.2 24.6 37.8 24.8 39.6 25.2 L43.0 18.8 C44.0 17.0 45.2 16.1 46.6 16.4 C48.6 17.0 49.7 21.2 50.3 27.4 C52.1 31.2 53.0 34.8 52.7 38.4 C52.4 43.4 49.7 47.8 45.0 50.6 C41.6 52.5 37.2 53.6 32 54.0 C26.8 53.6 22.4 52.5 19.0 50.6 C14.3 47.8 11.6 43.4 11.3 38.4 C11.0 34.8 11.9 31.2 13.7 27.4 C14.3 21.2 15.4 17.0 17.4 16.4 Z'/%3E%3Cg fill='none' stroke='%2327231C' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='2.5' d='M25.4 34.6 L26.6 28.8 L32 33.2 L37.4 28.8 L38.6 34.6'/%3E%3Cpath stroke-width='2.2' d='M11.2 37.6 L17.4 39.6'/%3E%3Cpath stroke-width='2.0' d='M11.9 43.2 L17.5 42.8'/%3E%3Cpath stroke-width='2.2' d='M52.8 37.6 L46.6 39.6'/%3E%3Cpath stroke-width='2.0' d='M52.1 43.2 L46.5 42.8'/%3E%3C/g%3E%3Cpath fill='%2327231C' d='M23.8 40.6 C25.0 38.0 28.3 37.4 29.6 39.4 C28.5 41.9 25.4 42.5 23.8 40.6 Z'/%3E%3Cpath fill='%2327231C' d='M40.2 40.6 C39.0 38.0 35.7 37.4 34.4 39.4 C35.5 41.9 38.6 42.5 40.2 40.6 Z'/%3E%3Cpath fill='%23B23E2A' d='M30.2 44.8 Q32 44.1 33.8 44.8 Q33.4 46.9 32 48.0 Q30.6 46.9 30.2 44.8 Z'/%3E%3C/g%3E%3C/svg%3E">
 <!-- 字体使用系统字体栈，不加载任何外部样式或字体文件 -->
 <style id="katexCss">/*__KATEX_CSS__*/</style>
 <style>
 /* ============================================================
-   墨读 · Markdown 阅读器 — 样式
+   墨印狸奴 · Markdown 阅读器 — 样式
    ============================================================ */
 :root{
   --topbar-h:56px;
@@ -508,6 +508,11 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
   .side-foot{padding:10px 14px 12px; max-height:42vh}
 }
 @media (max-width:560px){
+  .topbar{padding:0 8px}
+  .brand{gap:7px; padding:4px 4px}
+  .brand-name{font-size:14.5px; letter-spacing:.02em}
+  .seg{padding:4px 6px; gap:4px}
+  .doc-chip{padding:4px 6px}
   .features{grid-template-columns:1fr}
   .recent-list{grid-template-columns:1fr}
   .section-head{align-items:flex-start; flex-wrap:wrap; gap:4px 12px}
@@ -516,6 +521,11 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
   #btnOpen .btn-label{display:none}
   .hero-actions .btn-lg{flex:1 1 auto}
   .dropzone{padding:34px 16px 30px}
+}
+@media (max-width:359px){
+  .brand-name{font-size:13px}
+  .seg{padding:3px 5px; gap:3px}
+  .brand{gap:5px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after,*::backdrop{scroll-behavior:auto !important; transition:none !important; animation:none !important}
@@ -565,10 +575,10 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
   <button type="button" class="icon-btn" id="btnSidebar" aria-label="显示或隐藏目录" title="显示或隐藏目录 (S)">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
   </button>
-  <a class="brand" href="#" id="brandLink" aria-label="墨读 · 返回首页">
+  <a class="brand" href="#" id="brandLink" aria-label="墨印狸奴 · 返回首页">
     <span class="brand-seal" aria-hidden="true">
         <svg viewBox="0 0 64 64" focusable="false">
-          <defs><mask id="moduSealMask" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+          <defs><mask id="yinliSealMask" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
             <rect x="4.6" y="4.6" width="54.8" height="54.8" rx="13.5" fill="#fff"/>
             <g transform="translate(32 34.6) scale(1.16) translate(-32 -33.8)">
               <path fill="#000" d="M17.4 16.4 C18.8 16.1 20.0 17.0 21.0 18.8 L24.4 25.2 C26.2 24.8 28.8 24.6 32 24.6 C35.2 24.6 37.8 24.8 39.6 25.2 L43.0 18.8 C44.0 17.0 45.2 16.1 46.6 16.4 C48.6 17.0 49.7 21.2 50.3 27.4 C52.1 31.2 53.0 34.8 52.7 38.4 C52.4 43.4 49.7 47.8 45.0 50.6 C41.6 52.5 37.2 53.6 32 54.0 C26.8 53.6 22.4 52.5 19.0 50.6 C14.3 47.8 11.6 43.4 11.3 38.4 C11.0 34.8 11.9 31.2 13.7 27.4 C14.3 21.2 15.4 17.0 17.4 16.4 Z"/>
@@ -583,11 +593,11 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
               <path fill="#fff" d="M40.2 40.6 C39.0 38.0 35.7 37.4 34.4 39.4 C35.5 41.9 38.6 42.5 40.2 40.6 Z"/>
             </g>
           </mask></defs>
-          <rect x="4.6" y="4.6" width="54.8" height="54.8" rx="13.5" fill="currentColor" mask="url(#moduSealMask)"/>
+          <rect x="4.6" y="4.6" width="54.8" height="54.8" rx="13.5" fill="currentColor" mask="url(#yinliSealMask)"/>
           <g transform="translate(32 34.6) scale(1.16) translate(-32 -33.8)"><path class="seal-nose" fill="#B23E2A" d="M30.2 44.8 Q32 44.1 33.8 44.8 Q33.4 46.9 32 48.0 Q30.6 46.9 30.2 44.8 Z"/></g>
         </svg>
       </span>
-    <span class="brand-text"><span class="brand-name">墨读</span><span class="brand-sub">Markdown 阅读器</span></span>
+    <span class="brand-text"><span class="brand-name">墨印狸奴</span><span class="brand-sub">Yinli · Markdown 阅读器</span></span>
   </a>
   <button type="button" class="doc-chip" id="docChip" hidden aria-haspopup="dialog" aria-controls="docInfoDialog" aria-expanded="false" title="查看文档信息">
     <span class="doc-chip-badge" aria-hidden="true">MD</span>
@@ -652,7 +662,7 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
         <div class="hero-copy">
           <p class="eyebrow"><span class="eyebrow-dot"></span>本地优先 · 双击即读 · 文档不上传</p>
           <h1 class="hero-title">双击 <span class="code-word">.md</span>，<br>像读 <span class="hero-mark">PDF</span> 一样读它。</h1>
-          <p class="hero-sub">已接入本地文件关联：在资源管理器里双击任意 .md，就会用墨读在浏览器里打开；也可以把文件、文件夹或文本拖进来。目录、公式、Mermaid 图、代码高亮自动排好，还能一键导出 PDF。</p>
+          <p class="hero-sub">已接入本地文件关联：在资源管理器里双击任意 .md，就会用墨印狸奴在浏览器里打开；也可以把文件、文件夹或文本拖进来。目录、公式、Mermaid 图、代码高亮自动排好，还能一键导出 PDF。</p>
           <div class="hero-actions">
             <button type="button" class="btn btn-primary btn-lg" id="landingOpen">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
@@ -708,7 +718,7 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
         <div class="feature"><span class="feature-no">08</span><h3>最近阅读</h3><p>读过的文档自动留档在本机，下次打开直接接着看。</p></div>
       </section>
 
-      <footer class="landing-foot">墨读 · 在浏览器里读 Markdown —— 所有内容只在你的设备上处理</footer>
+      <footer class="landing-foot">墨印狸奴 · 在浏览器里读 Markdown —— 所有内容只在你的设备上处理</footer>
     </section>
 
     <!-- 阅读视图 -->
@@ -772,20 +782,20 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
 <!-- ===== 内置示例文档 ===== -->
 <script type="text/markdown" id="demoDoc">
 ---
-name: 墨读 · 使用说明
+name: 墨印狸奴 · 使用说明
 description: 一份可以直接试读的示例文档，用来展示目录、代码块、表格、公式、Mermaid 图表与 Front Matter 属性卡。
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
-# 墨读 · 使用说明
+# 墨印狸奴 · 使用说明
 
-欢迎使用 **墨读** —— 一个在浏览器里阅读 Markdown 的小工具。在资源管理器里双击任意 `.md` 就能像翻 PDF 一样读它；也可以把文件（或整个文件夹）拖进页面：干净的排版、自动目录、代码高亮、公式与图表，还能一键导出 PDF。
+欢迎使用 **墨印狸奴** —— 一个在浏览器里阅读 Markdown 的小工具。在资源管理器里双击任意 `.md` 就能像翻 PDF 一样读它；也可以把文件（或整个文件夹）拖进页面：干净的排版、自动目录、代码高亮、公式与图表，还能一键导出 PDF。
 
 > 你正在看的就是一份真实的 Markdown 文档 —— 顶部的属性卡、左侧目录、代码块、公式和图表都是实时渲染出来的。
 
 ## 三步开始
 
-1. 在资源管理器里双击 `.md`（或右键 → **用墨读打开 Markdown**）；也可以点右上角的 **打开 .md**，或直接把文件拖进窗口
+1. 在资源管理器里双击 `.md`（或右键 → **用墨印狸奴打开 Markdown**）；也可以点右上角的 **打开 .md**，或直接把文件拖进窗口
 2. 在左侧目录里跳转章节，用顶栏调整主题、字号和版心
 3. 需要分享或打印时，点右上角的打印按钮，在打印对话框里选择「另存为 PDF」
 
@@ -876,7 +886,7 @@ flowchart LR
 
 ---
 
-*把 `.md` 当作一份可以随身携带的 PDF 来读 —— 这就是墨读想做的事。*
+*把 `.md` 当作一份可以随身携带的 PDF 来读 —— 这就是墨印狸奴想做的事。*
 </script>
 
 <!-- ===== 启动注入（仅本地双击模式由 mdview.ps1 填充；直接打开时为占位符，按首页处理） ===== -->
@@ -922,10 +932,15 @@ window.__DOC__ = {
 
   var MD_EXT = /\.(md|markdown|mdown|mkd|txt)$/i;
   var IMG_EXT = /\.(png|jpe?g|gif|webp|svg|bmp|avif|ico)$/i;
-  var LS_PREFS = 'modu.prefs.v1';
-  var LS_RECENT = 'modu.recent.v2';
-  var LS_RECENT_LEGACY = 'modu.recent.v1';
-  var LS_PROGRESS = 'modu.progress.v1';
+  var LS_PREFS = 'yinli.prefs.v1';
+  var LS_RECENT = 'yinli.recent.v2';
+  var LS_RECENT_LEGACY = 'yinli.recent.v1';
+  var LS_PROGRESS = 'yinli.progress.v1';
+  // 改名前的 modu.* 键（见 docs/adr/0005）：读到后迁移到 yinli.* 并清除
+  var LS_OLD_PREFS = 'modu.prefs.v1';
+  var LS_OLD_RECENT = 'modu.recent.v2';
+  var LS_OLD_RECENT_V1 = 'modu.recent.v1';
+  var LS_OLD_PROGRESS = 'modu.progress.v1';
   var RECENT_MAX = 10;
   var RECENT_VISIBLE_LIMIT = 4;
 
@@ -950,8 +965,13 @@ window.__DOC__ = {
   var defaultPrefs = { theme:'paper', fontSize:17, width:'standard', sidebar:true };
   var prefs = Object.assign({}, defaultPrefs);
   var prefsMigrated = false;
+  var prefsNeedsMigration = false;
   try{
     var savedRaw = localStorage.getItem(LS_PREFS);
+    if(savedRaw === null){
+      savedRaw = localStorage.getItem(LS_OLD_PREFS);
+      if(savedRaw !== null) prefsNeedsMigration = true;
+    }
     var saved = JSON.parse(savedRaw || '{}');
     if(saved && typeof saved === 'object'){
       if(['paper','sepia','dark'].indexOf(saved.theme) >= 0) prefs.theme = saved.theme;
@@ -965,7 +985,8 @@ window.__DOC__ = {
   if(!prefsMigrated){
     try{ if(localStorage.getItem('mdviewer-theme') === 'dark') prefs.theme = 'dark'; }catch(e){}
   }
-  function savePrefs(){ try{ localStorage.setItem(LS_PREFS, JSON.stringify(prefs)); }catch(e){} }
+  function savePrefs(){ try{ localStorage.setItem(LS_PREFS, JSON.stringify(prefs)); localStorage.removeItem(LS_OLD_PREFS); }catch(e){} }
+  if(prefsNeedsMigration) savePrefs();
 
   function normalizeRecentPath(p){
     return String(p || '').replace(/\\/g, '/').replace(/\/+/g, '/').replace(/\/+$/, '').toLowerCase();
@@ -976,11 +997,16 @@ window.__DOC__ = {
     var arr = [];
     try{
       var rawV2 = localStorage.getItem(LS_RECENT);
+      if(rawV2 === null){
+        rawV2 = localStorage.getItem(LS_OLD_RECENT);
+        if(rawV2 !== null) recentNeedsMigration = true;
+      }
       if(rawV2 !== null){
         var parsed = JSON.parse(rawV2);
         arr = parsed && parsed.version === 2 && Array.isArray(parsed.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
       }else{
         var rawV1 = localStorage.getItem(LS_RECENT_LEGACY);
+        if(rawV1 === null) rawV1 = localStorage.getItem(LS_OLD_RECENT_V1);
         var arrV1 = rawV1 ? JSON.parse(rawV1) : [];
         if(Array.isArray(arrV1) && arrV1.length){
           recentNeedsMigration = true;
@@ -1009,17 +1035,29 @@ window.__DOC__ = {
     try{
       localStorage.setItem(LS_RECENT, JSON.stringify({ version: 2, items: state.recent }));
       localStorage.removeItem(LS_RECENT_LEGACY);
+      localStorage.removeItem(LS_OLD_RECENT);
+      localStorage.removeItem(LS_OLD_RECENT_V1);
     }catch(e){}
   }
   function loadProgressMap(){
     try{
-      var obj = JSON.parse(localStorage.getItem(LS_PROGRESS) || '{}');
-      return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+      var raw = localStorage.getItem(LS_PROGRESS);
+      var needsMigration = false;
+      if(raw === null){
+        raw = localStorage.getItem(LS_OLD_PROGRESS);
+        needsMigration = raw !== null;
+      }
+      var obj = JSON.parse(raw || '{}');
+      var map = obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+      if(needsMigration){
+        try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(map)); localStorage.removeItem(LS_OLD_PROGRESS); }catch(e){}
+      }
+      return map;
     }catch(e){ return {}; }
   }
   var progressMap = loadProgressMap();
   function saveProgressMap(){
-    try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(progressMap)); }catch(e){}
+    try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(progressMap)); localStorage.removeItem(LS_OLD_PROGRESS); }catch(e){}
   }
 
   var state = {
@@ -1728,7 +1766,7 @@ window.__DOC__ = {
       docChipName.textContent = doc.name;
       docChip.setAttribute('aria-label', '查看文档信息：' + displayPath + '，' + docInfoState.words + '，' + docInfoState.time);
       docChip.title = '查看文档信息：' + displayPath;
-      document.title = doc.name + ' · 墨读';
+      document.title = doc.name + ' · 墨印狸奴';
       updateWidthStat();
       updateScrollState();
       renderMermaid(++mermaidSeq);
@@ -1969,7 +2007,7 @@ window.__DOC__ = {
     state.headings = [];
     activeTocId = null;
     toTop.classList.remove('show');
-    document.title = '墨读 · Markdown 阅读器';
+    document.title = '墨印狸奴 · Yinli Markdown Reader';
     recentExpanded = false;
     renderRecent();
     window.scrollTo(0, 0);
@@ -2502,7 +2540,7 @@ window.__DOC__ = {
   $('#landingDemo').addEventListener('click', function(){
     var demoEl = $('#demoDoc');
     var text = demoEl ? demoEl.textContent.trim() : '# 示例\n\n暂无示例。';
-    openText('墨读示例.md', text, { skipRecent: true });
+    openText('墨印狸奴示例.md', text, { skipRecent: true });
   });
 
   // 键盘快捷键

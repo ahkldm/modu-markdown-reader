@@ -1,17 +1,17 @@
 {
-  "name": "modu-markdown-reader",
+  "name": "yinli-markdown-reader",
   "version": "1.1.0",
   "private": true,
-  "description": "墨读 —— 离线优先、单文件自包含的本地 Markdown 阅读器",
+  "description": "墨印狸奴（Yinli）—— 离线优先、单文件自包含的本地 Markdown 阅读器",
   "license": "MIT",
-  "author": "Modu Markdown Reader contributors",
+  "author": "Yinli Markdown Reader contributors",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ahkldm/modu-markdown-reader.git"
+    "url": "https://github.com/ahkldm/yinli-markdown-reader.git"
   },
-  "homepage": "https://github.com/ahkldm/modu-markdown-reader#readme",
+  "homepage": "https://github.com/ahkldm/yinli-markdown-reader#readme",
   "bugs": {
-    "url": "https://github.com/ahkldm/modu-markdown-reader/issues"
+    "url": "https://github.com/ahkldm/yinli-markdown-reader/issues"
   },
   "engines": {
     "node": ">=20"

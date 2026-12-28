@@ -119,7 +119,7 @@ test('width control reports WCAG line-length guidance', async ({ page }) => {
 
 test('Windows launcher injects raw bytes and base URL, resolving relative image via file://', async ({ page }) => {
   test.skip(process.platform !== 'win32', 'Windows-only launcher');
-  const tmpLocal = fs.mkdtempSync(path.join(os.tmpdir(), 'modu-test-local-'));
+  const tmpLocal = fs.mkdtempSync(path.join(os.tmpdir(), 'yinli-test-local-'));
   try {
     // Keep the fixture and the launcher output on the same volume: WebKit blocks
     // file:// subresources that cross drives (e.g. repo on D:, TEMP on C:).
@@ -185,7 +185,7 @@ test('Windows launcher injects raw bytes and base URL, resolving relative image 
 
 test('Windows launcher and registration scripts route the desktop shortcut through mdview.ps1', async () => {
   test.skip(process.platform !== 'win32', 'Windows-only launcher');
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'modu-register-'));
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yinli-register-'));
   try {
     const launcher = path.join(ROOT, 'windows', 'mdview.ps1');
     const template = execFileSync(
@@ -203,7 +203,7 @@ test('Windows launcher and registration scripts route the desktop shortcut throu
       ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(ROOT, 'windows', 'register.ps1'), '-SkipRegistry', '-DesktopDirectory', tmpDesktop],
       { encoding: 'utf8' }
     );
-    const lnk = path.join(tmpDesktop, '墨读 Markdown 阅读器.lnk');
+    const lnk = path.join(tmpDesktop, '墨印狸奴 Markdown 阅读器.lnk');
     expect(fs.existsSync(lnk)).toBe(true);
     const psQuote = s => "'" + s.replace(/'/g, "''") + "'";
     const raw = execFileSync(
@@ -284,7 +284,7 @@ test('print stylesheet exports a multi-page A4 PDF', async ({ page, browserName 
 test('sidebar document info stays pinned while TOC scrolls and updates across docs and width', async ({ page }) => {
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'modu-sidebar-'));
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yinli-sidebar-'));
   try {
     const root = path.join(tmpRoot, '学习资料');
     const longDir = path.join(root, '人工智能', '用于测试长路径换行与底栏稳定性的目录', '第五周');
@@ -379,7 +379,7 @@ test('sidebar document info stays pinned while TOC scrolls and updates across do
 });
 
 test('collapsed sidebar and mobile expose document info through the topbar chip dialog', async ({ page }) => {
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'modu-side-dialog-'));
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yinli-side-dialog-'));
   try {
     const doc = path.join(tmpRoot, '课程脉络.md');
     fs.writeFileSync(doc, '# 课程脉络\n\n' + Array.from({ length: 8 }, (_, i) => `## 第 ${i + 1} 节\n\n段落内容。`).join('\n\n'));
@@ -435,7 +435,7 @@ test('collapsed sidebar and mobile expose document info through the topbar chip 
 test('landing recent reading sits between hero and features, restores position and clears cleanly', async ({ page }) => {
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'modu-recent-layout-'));
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yinli-recent-layout-'));
   try {
     const doc = path.join(tmpRoot, '最近文档.md');
     const sections = Array.from({ length: 70 }, (_, i) => `## 第 ${i + 1} 节：长文阅读进度\n\n${'这里是一段用来撑开页面高度的正文内容。'.repeat(28)}`).join('\n\n');
@@ -588,7 +588,7 @@ test('landing recent reading sits between hero and features, restores position a
 test('recent reading keeps same-name files distinct, expands beyond four, and clears without resurrection', async ({ page }) => {
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'modu-recent-list-'));
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yinli-recent-list-'));
   try {
     const root = path.join(tmpRoot, '资料库');
     for (const dir of ['alpha', 'beta', 'docs']) fs.mkdirSync(path.join(root, dir), { recursive: true });
@@ -657,7 +657,7 @@ test('recent reading keeps same-name files distinct, expands beyond four, and cl
     await expect(page.locator('#recentList .recent-item')).toHaveCount(8);
     await expect(page.locator('#recentList .recent-item').filter({ hasText: 'alpha' })).toHaveCount(1);
 
-    const storedItems = await page.evaluate(() => JSON.parse(localStorage.getItem('modu.recent.v2') || 'null'));
+    const storedItems = await page.evaluate(() => JSON.parse(localStorage.getItem('yinli.recent.v2') || 'null'));
     expect(storedItems && Array.isArray(storedItems.items) ? storedItems.items.length : -1).toBe(8);
     expect(storedItems.items.every(r => typeof r.path === 'string' && r.path.length > 0 && typeof r.mtime === 'string')).toBe(true);
     expect(new Set(storedItems.items.map(r => r.path.toLowerCase())).size).toBe(8);
@@ -680,12 +680,14 @@ test('recent reading keeps same-name files distinct, expands beyond four, and cl
     expect(confirmText).toContain('60');
     await expect(page.locator('#landingOpen')).toBeFocused();
     const afterClear = await page.evaluate(() => ({
-      v2: JSON.parse(localStorage.getItem('modu.recent.v2') || 'null'),
-      legacy: localStorage.getItem('modu.recent.v1'),
-      progress: JSON.parse(localStorage.getItem('modu.progress.v1') || '{}')
+      v2: JSON.parse(localStorage.getItem('yinli.recent.v2') || 'null'),
+      legacy: localStorage.getItem('yinli.recent.v1'),
+      oldV2: localStorage.getItem('modu.recent.v2'),
+      progress: JSON.parse(localStorage.getItem('yinli.progress.v1') || '{}')
     }));
     expect(afterClear.v2 && Array.isArray(afterClear.v2.items) ? afterClear.v2.items.length : -1).toBe(0);
     expect(afterClear.legacy).toBeNull();
+    expect(afterClear.oldV2).toBeNull();
     expect(Object.keys(afterClear.progress)).toHaveLength(0);
 
     await page.reload();
@@ -697,33 +699,43 @@ test('recent reading keeps same-name files distinct, expands beyond four, and cl
   }
 });
 
-test('recent reading migrates legacy v1 data and renders untrusted names as text', async ({ page }) => {
+test('rename migration: legacy modu.* storage moves to yinli.*, v1 recent data migrates and untrusted names render as text', async ({ page }) => {
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
   await page.goto(viewerUrl);
   await page.evaluate(() => {
-    localStorage.removeItem('modu.recent.v2');
-    localStorage.removeItem('modu.progress.v1');
+    for (const key of ['yinli.prefs.v1', 'yinli.recent.v2', 'yinli.recent.v1', 'yinli.progress.v1']) localStorage.removeItem(key);
+    localStorage.setItem('modu.prefs.v1', JSON.stringify({ theme: 'dark', fontSize: 18 }));
     localStorage.setItem('modu.recent.v1', JSON.stringify([
       { name: '<img src=x onerror="window.__xss=1">.md', content: '# 旧版快照\n\n正文内容', at: Date.now() - 1000 },
       { name: '损坏条目.md', content: 123, at: Date.now() },
       null
     ]));
+    localStorage.setItem('modu.progress.v1', JSON.stringify({ 'c:/keep.md': { ratio: 0.5, at: 1 } }));
   });
   await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('#recentSection')).toBeVisible();
   await expect(page.locator('#recentList .recent-item')).toHaveCount(1);
   await expect(page.locator('#recentList .recent-name')).toHaveText('<img src=x onerror="window.__xss=1">.md');
   await expect(page.locator('#recentList .recent-name img')).toHaveCount(0);
   await expect(page.locator('#recentList .recent-meta')).toContainText('离线快照');
   const migrated = await page.evaluate(() => ({
-    v2: JSON.parse(localStorage.getItem('modu.recent.v2') || 'null'),
-    v1: localStorage.getItem('modu.recent.v1')
+    v2: JSON.parse(localStorage.getItem('yinli.recent.v2') || 'null'),
+    prefs: JSON.parse(localStorage.getItem('yinli.prefs.v1') || 'null'),
+    progress: JSON.parse(localStorage.getItem('yinli.progress.v1') || '{}'),
+    oldV1: localStorage.getItem('modu.recent.v1'),
+    oldPrefs: localStorage.getItem('modu.prefs.v1'),
+    oldProgress: localStorage.getItem('modu.progress.v1')
   }));
   expect(migrated.v2 && migrated.v2.version).toBe(2);
   expect(migrated.v2.items).toHaveLength(1);
   expect(migrated.v2.items[0].path).toContain('<img');
-  expect(migrated.v1).toBeNull();
+  expect(migrated.prefs).toMatchObject({ theme: 'dark', fontSize: 18 });
+  expect(migrated.progress['c:/keep.md']).toMatchObject({ ratio: 0.5, at: 1 });
+  expect(migrated.oldV1).toBeNull();
+  expect(migrated.oldPrefs).toBeNull();
+  expect(migrated.oldProgress).toBeNull();
   await page.waitForTimeout(350);
   expect(await page.evaluate(() => window.__xss)).toBeUndefined();
 

@@ -63,11 +63,14 @@ if (Test-Path -LiteralPath $buildDir) {
 # 3) Remove leftover jobs from the legacy temp build directory (best effort).
 $temp = $env:TEMP
 $legacyTargets = @()
-foreach ($name in @('modu-build', 'modu-fixture', 'modu-app.extracted.js', 'modu-viewer-check.html')) {
-  $legacyTargets += (Join-Path $temp $name)
+# yinli-* 是改名后的前缀（见 docs/adr/0005）；modu-* 为改名前的遗留临时项
+$legacyPatterns = @(
+  'modu-build', 'modu-fixture', 'modu-app.extracted.js', 'modu-viewer-check.html', 'modu-rebuild-check*.html', 'modu-release-*',
+  'yinli-build', 'yinli-fixture', 'yinli-app.extracted.js', 'yinli-viewer-check.html', 'yinli-rebuild-check*.html', 'yinli-release-*'
+)
+foreach ($pattern in $legacyPatterns) {
+  Get-ChildItem -LiteralPath $temp -Filter $pattern -ErrorAction SilentlyContinue | ForEach-Object { $legacyTargets += $_.FullName }
 }
-Get-ChildItem -LiteralPath $temp -Filter 'modu-rebuild-check*.html' -ErrorAction SilentlyContinue | ForEach-Object { $legacyTargets += $_.FullName }
-Get-ChildItem -LiteralPath $temp -Filter 'modu-release-*' -ErrorAction SilentlyContinue | ForEach-Object { $legacyTargets += $_.FullName }
 foreach ($t in ($legacyTargets | Select-Object -Unique)) {
   if ($t -and (Test-Path -LiteralPath $t)) {
     try { Remove-ItemSafe $t ('legacy temp: ' + (Split-Path $t -Leaf)) }
