@@ -16,8 +16,8 @@ if (-not $SkipBuild) {
 }
 if (-not (Test-Path -LiteralPath $viewerPath -PathType Leaf)) { throw '缺少 dist/viewer.html，请先运行构建' }
 
-$stageRoot = Join-Path $env:TEMP ('modu-release-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
-$stageDir = Join-Path $stageRoot 'modu-markdown-reader'
+$stageRoot = Join-Path $env:TEMP ('yinli-release-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+$stageDir = Join-Path $stageRoot 'yinli-markdown-reader'
 New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
 
 try {
@@ -29,7 +29,7 @@ try {
   }
   Copy-Item -LiteralPath $viewerPath -Destination (Join-Path $stageDir 'viewer.html') -Force
 
-  $zipName = "modu-markdown-reader-windows-v$version.zip"
+  $zipName = "yinli-markdown-reader-windows-v$version.zip"
   $zipPath = Join-Path $distDir $zipName
   New-Item -ItemType Directory -Force -Path $distDir | Out-Null
   if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }

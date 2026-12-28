@@ -1,4 +1,4 @@
-# 墨读 · Modu Markdown Reader — Agent 指南
+# 墨印狸奴 · Yinli Markdown Reader — Agent 指南
 
 ## Agent skills
 

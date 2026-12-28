@@ -1,6 +1,6 @@
-# 墨读 · Modu Markdown Reader
+# 墨印狸奴 · Yinli Markdown Reader
 
-<img src="docs/logo.svg" alt="墨读标志：墨印里的中华狸花猫" width="96" align="right">
+<img src="docs/logo.svg" alt="墨印狸奴标志：墨印里的中华狸花猫" width="96" align="right">
 
 **把本地 `.md` 文件当作一份可以离线阅读、一键导出 PDF 的文档。** 一个约 3.5 MB 的自包含单文件 HTML：零后端、零遥测，程序自身不加载任何外部脚本、样式、字体或 CDN；Windows 下可通过文件关联双击打开。
 
@@ -32,9 +32,9 @@
 
 ### 普通用户（Windows 10/11）
 
-1. 从 [Releases](https://github.com/ahkldm/modu-markdown-reader/releases) 下载 `modu-markdown-reader-windows-v1.1.0.zip` 并解压到**长期保留的目录**（不要放在 `%TEMP%`）。
-2. 进入解压出的 `modu-markdown-reader` 文件夹，双击 `注册.cmd`：注册 `.md` 默认打开方式、右键菜单“用墨读打开 Markdown”和桌面快捷方式。
-3. 之后双击任意 `.md`、右键选择“用墨读打开 Markdown”，或打开桌面“墨读 Markdown 阅读器”，都会进入同一个阅读器。
+1. 从 [Releases](https://github.com/ahkldm/yinli-markdown-reader/releases) 下载 `yinli-markdown-reader-windows-v1.1.0.zip` 并解压到**长期保留的目录**（不要放在 `%TEMP%`）。
+2. 进入解压出的 `yinli-markdown-reader` 文件夹，双击 `注册.cmd`：注册 `.md` 默认打开方式、右键菜单“用墨印狸奴打开 Markdown”和桌面快捷方式。
+3. 之后双击任意 `.md`、右键选择“用墨印狸奴打开 Markdown”，或打开桌面“墨印狸奴 Markdown 阅读器”，都会进入同一个阅读器。
 4. 卸载关联：双击 `卸载注册.cmd`；查看器文件不会被删除。
 
 > 也可以不注册，直接双击 `viewer.html`，把 `.md` 或包含 Markdown 的整个文件夹拖进页面。
@@ -73,8 +73,8 @@ Start-Process .\dist\viewer.html
 要求：Node.js ≥ 20（构建零 npm 依赖）；Windows 脚本需要 PowerShell 5.1+；运行测试需要 `npm install` 与 Playwright 浏览器。
 
 ```powershell
-git clone https://github.com/ahkldm/modu-markdown-reader.git
-cd modu-markdown-reader
+git clone https://github.com/ahkldm/yinli-markdown-reader.git
+cd yinli-markdown-reader
 node build/build.js                # 输出 dist/viewer.html
 npm run verify                     # 可复现构建 + 离线约束校验
 npm install                        # 仅测试需要
@@ -92,7 +92,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-release.ps1
 
 产物位于 `dist/`：
 
-- `modu-markdown-reader-windows-v1.1.0.zip`（根目录为 `modu-markdown-reader/`，含 `viewer.html` 与全部 Windows 脚本）
+- `yinli-markdown-reader-windows-v1.1.0.zip`（根目录为 `yinli-markdown-reader/`，含 `viewer.html` 与全部 Windows 脚本）
 - `viewer.html`
 - `SHA256SUMS.txt`
 
@@ -115,7 +115,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/clean.ps1 -Cache   #
 ## 仓库结构
 
 ```text
-modu-markdown-reader/
+yinli-markdown-reader/
 ├─ build/                     # 构建输入闭包：构建脚本、模板、6 个 vendored 依赖文件 + 20 个 KaTeX 字体
 │  ├─ build.js                # 内存拼装、语法编译自检、SHA-256 输出；不写临时文件
 │  ├─ template.html           # 单文件应用模板（无外部资源）
@@ -134,13 +134,13 @@ modu-markdown-reader/
 
 - **离线**：程序自身不发起网络请求；无统计、无遥测、无账号。若文档正文包含 `https://` 远程图片，浏览器仍会加载该图片；打开不可信文档前请留意。
 - **XSS 防护**：DOMPurify 3.5.2 + 严格白名单二次清洗；Mermaid `securityLevel: 'strict'`；KaTeX `trust: false`；外部链接自动加 `target="_blank" rel="noopener noreferrer"`。
-- **本地数据**：最近阅读（`modu.recent.v2`，含离线快照、完整路径与修改时间）、阅读位置（`modu.progress.v1`）与主题偏好保存在浏览器 `localStorage`；Windows 启动器将渲染页缓存在 `%LOCALAPPDATA%\MarkdownViewer\cache`（按路径、文档修改时间与阅读器时间哈希命名，最多保留 60 份），不修改源 `.md` 文件。页面中的删除/清空会同步移除浏览器里的记录、离线快照与阅读位置，但浏览器不能直接删除磁盘缓存文件——源码仓库可运行 `scripts/clean.ps1 -Cache` 清空，发布包用户可手动删除该缓存文件夹。
+- **本地数据**：最近阅读（`yinli.recent.v2`，含离线快照、完整路径与修改时间）、阅读位置（`yinli.progress.v1`）与主题偏好（`yinli.prefs.v1`）保存在浏览器 `localStorage`；打开旧版留下的 `modu.*` 键时会自动迁移到 `yinli.*` 并清除旧键。Windows 启动器将渲染页缓存在 `%LOCALAPPDATA%\MarkdownViewer\cache`（按路径、文档修改时间与阅读器时间哈希命名，最多保留 60 份），不修改源 `.md` 文件。页面中的删除/清空会同步移除浏览器里的记录、离线快照与阅读位置，但浏览器不能直接删除磁盘缓存文件——源码仓库可运行 `scripts/clean.ps1 -Cache` 清空，发布包用户可手动删除该缓存文件夹。
 - 漏洞报告方式见 [SECURITY.md](SECURITY.md)；请勿在公开 Issue 中粘贴敏感文档内容。
 
 ## 已知限制
 
 - 移动端仅保证基础阅读；文件关联、快捷方式与启动器为 Windows 专属。
-- Windows 11 的资源管理器“默认应用”可能受系统 `UserChoice` 保护；若双击仍由旧程序打开，请通过“打开方式 → 选择其他应用 → 墨读 Markdown 阅读器”确认一次。
+- Windows 11 的资源管理器“默认应用”可能受系统 `UserChoice` 保护；若双击仍由旧程序打开，请通过“打开方式 → 选择其他应用 → 墨印狸奴 Markdown 阅读器”确认一次。
 - 不追求完整 CommonMark/GFM 规范一致性；复杂嵌套 HTML、脚注等扩展语法未支持。
 - 内联 Mermaid 使单文件体积约 3.5 MB；首次渲染 Mermaid 图表有短暂延迟。
 - `webkitdirectory`、`webkitGetAsEntry` 在不同浏览器内核的实现存在差异；若拖放目录不可用，请改用页面上的“选择文件夹”。

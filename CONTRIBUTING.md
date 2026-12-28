@@ -1,6 +1,6 @@
 # 参与贡献 / Contributing
 
-感谢愿意改进「墨读」！请先阅读以下约定，保持项目“离线、单文件、可复现”的核心约束。
+感谢愿意改进「墨印狸奴」！请先阅读以下约定，保持项目“离线、单文件、可复现”的核心约束。
 
 ## 开发环境
 
@@ -47,5 +47,5 @@ npm test                 # Playwright：Chromium / Firefox / WebKit（Windows �
 
 1. 更新 `package.json` 的 `version` 与 `CHANGELOG.md`。
 2. 运行 `npm run verify` 与 `npm test`，确认可复现 SHA-256 与跨浏览器冒烟通过。
-3. 提交并打标签：`git tag -a vX.Y.Z -m "vX.Y.Z"`，推送分支与标签。标签 `v*` 会触发 GitHub Actions：Windows 作业自动构建、校验、打包并上传 `viewer.html`、`modu-markdown-reader-windows-vX.Y.Z.zip`、`SHA256SUMS.txt`；`release` 作业在 CI 通过后用这些资产创建 GitHub Release。
+3. 提交并打标签：`git tag -a vX.Y.Z -m "vX.Y.Z"`，推送分支与标签。标签 `v*` 会触发 GitHub Actions：Windows 作业自动构建、校验、打包并上传 `viewer.html`、`yinli-markdown-reader-windows-vX.Y.Z.zip`、`SHA256SUMS.txt`；`release` 作业在 CI 通过后用这些资产创建 GitHub Release。
 4. 如需本地产出发布资产（例如离线发布或检查 zip 内容），运行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-release.ps1`，产物在 `dist/`。

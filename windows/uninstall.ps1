@@ -1,4 +1,4 @@
-﻿# 卸载「墨读 Markdown 阅读器」的注册项（不会删除查看器文件本身）
+﻿# 卸载「墨印狸奴 Markdown 阅读器」的注册项（不会删除查看器文件本身）
 $ErrorActionPreference = 'SilentlyContinue'
 
 # 1) 右键菜单
@@ -41,7 +41,7 @@ if (Test-Path -LiteralPath $mdKey) {
 
 # 4) 删除桌面快捷方式（含旧版名称）
 $desktop = [Environment]::GetFolderPath('Desktop')
-foreach ($n in @('墨读 Markdown 阅读器.lnk', 'Markdown 查看器.lnk')) {
+foreach ($n in @('墨印狸奴 Markdown 阅读器.lnk', '墨读 Markdown 阅读器.lnk', 'Markdown 查看器.lnk')) {
   $lnk = Join-Path $desktop $n
   if (Test-Path -LiteralPath $lnk) { Remove-Item -LiteralPath $lnk -Force }
 }

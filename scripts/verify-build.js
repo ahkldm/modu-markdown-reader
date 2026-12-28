@@ -10,7 +10,7 @@ const { execFileSync } = require('child_process');
 const repoRoot = path.resolve(__dirname, '..');
 const buildScript = path.join(repoRoot, 'build', 'build.js');
 const outA = path.join(repoRoot, 'dist', 'viewer.html');
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'modu-verify-'));
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'yinli-verify-'));
 const outB = path.join(tmpDir, 'viewer.html');
 
 // 墨印狸奴固定色（静态图标 = 墨块 + 纸色猫首 + 朱砂鼻点；见 docs/adr/0002）
@@ -23,6 +23,29 @@ function sha256(file) {
 
 function failBrandmark(msg) {
   throw new Error('品牌标校验失败：' + msg);
+}
+
+function failNaming(msg) {
+  throw new Error('命名校验失败：' + msg);
+}
+
+// 命名不变量（见 docs/adr/0005）：显示名 墨印狸奴 · Yinli、包名 yinli-markdown-reader、存储键 yinli.*（保留 modu.* 迁移读取）。
+function verifyNaming(html) {
+  const titleMatch = html.match(/<title>([^<]*)<\/title>/);
+  if (!titleMatch || !titleMatch[1].includes('墨印狸奴') || !titleMatch[1].includes('Yinli')) failNaming('页面 <title> 须含「墨印狸奴 · Yinli」');
+  if (!/<span class="brand-name">墨印狸奴<\/span>/.test(html)) failNaming('.brand-name 须为「墨印狸奴」');
+  if (!/<span class="brand-sub">Yinli · Markdown 阅读器<\/span>/.test(html)) failNaming('.brand-sub 须含「Yinli」');
+  if (html.includes('墨读')) failNaming('页面仍含旧名「墨读」');
+  if (!/var LS_PREFS = 'yinli\.prefs\.v1'/.test(html)) failNaming('主题偏好键未切到 yinli.prefs.v1');
+  if (!/var LS_RECENT = 'yinli\.recent\.v2'/.test(html)) failNaming('最近阅读键未切到 yinli.recent.v2');
+  if (!/var LS_PROGRESS = 'yinli\.progress\.v1'/.test(html)) failNaming('阅读位置键未切到 yinli.progress.v1');
+  if (!/var LS_OLD_RECENT = 'modu\.recent\.v2'/.test(html)) failNaming('缺少旧 modu.recent.v2 的迁移读取');
+  if (!/var LS_OLD_PREFS = 'modu\.prefs\.v1'/.test(html)) failNaming('缺少旧 modu.prefs.v1 的迁移读取');
+  if (!/var LS_OLD_PROGRESS = 'modu\.progress\.v1'/.test(html)) failNaming('缺少旧 modu.progress.v1 的迁移读取');
+  const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+  if (pkg.name !== 'yinli-markdown-reader') failNaming('package.json name 须为 yinli-markdown-reader');
+  const logoSvg = fs.readFileSync(path.join(repoRoot, 'docs', 'logo.svg'), 'utf8');
+  if (!/aria-label=["']墨印狸奴["']/.test(logoSvg)) failNaming('docs/logo.svg 的 aria-label 须为「墨印狸奴」');
 }
 
 function hasFill(svg, color) {
@@ -62,9 +85,9 @@ function verifySealTile(html) {
   const seal = sealMatch[1].trim();
   if (!/^<svg\b/i.test(seal)) failBrandmark('.brand-seal 内不是内联 <svg>');
   assertEmblemSvg(seal, '.brand-seal');
-  if (!/<mask\b[^>]*\bid=["']moduSealMask["']/i.test(seal)) failBrandmark('.brand-seal 缺少 <mask id="moduSealMask"> 负形镂空');
+  if (!/<mask\b[^>]*\bid=["']yinliSealMask["']/i.test(seal)) failBrandmark('.brand-seal 缺少 <mask id="yinliSealMask"> 负形镂空');
   if (!/<rect\b/i.test(seal) || !/fill=["']currentColor["']/i.test(seal)) failBrandmark('.brand-seal 墨块必须 fill="currentColor"');
-  if (!/mask=["']url\(#moduSealMask\)["']/i.test(seal)) failBrandmark('.brand-seal 墨块须 mask="url(#moduSealMask)"');
+  if (!/mask=["']url\(#yinliSealMask\)["']/i.test(seal)) failBrandmark('.brand-seal 墨块须 mask="url(#yinliSealMask)"');
   if (!/class=["']seal-nose["']/i.test(seal)) failBrandmark('.brand-seal 缺少朱砂鼻点（.seal-nose）');
   if (!/viewBox=["']0 0 64 64["']/i.test(seal)) failBrandmark('.brand-seal 标 viewBox 应为 0 0 64 64');
   if (/>\s*墨\s*</.test(seal)) failBrandmark('.brand-seal 仍是旧「墨」字 Emblem');
@@ -146,6 +169,8 @@ try {
   if (!html.includes('window.__DOC__')) throw new Error('离线校验失败：启动注入占位符缺失');
 
   verifyBrandmark(html);
+  verifyNaming(html);
+  console.log('naming checks ok (墨印狸奴 · Yinli：title·brand-name·存储键·package)');
 
   console.log('reproducible build ok');
   console.log('sha256=' + hashA);

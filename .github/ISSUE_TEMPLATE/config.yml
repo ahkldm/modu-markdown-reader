@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: 私密报告安全漏洞 / Report a security vulnerability
-    url: https://github.com/ahkldm/modu-markdown-reader/security/advisories/new
+    url: https://github.com/ahkldm/yinli-markdown-reader/security/advisories/new
     about: 请勿在公开 Issue 中粘贴敏感文档内容或利用细节。
   - name: 查看使用说明
-    url: https://github.com/ahkldm/modu-markdown-reader/blob/main/windows/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md
+    url: https://github.com/ahkldm/yinli-markdown-reader/blob/main/windows/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md
     about: 安装、文件关联、编码、打印和常见问题先看这里。

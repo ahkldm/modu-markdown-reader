@@ -71,7 +71,7 @@ if (/<\/script/i.test(out.slice(out.lastIndexOf('<script>') + 8, out.lastIndexOf
 const appStart = out.lastIndexOf('<script>');
 const appEnd = out.lastIndexOf('</script>');
 const appJs = out.slice(appStart + 8, appEnd);
-new vm.Script(appJs, { filename: 'modu-app.js' });
+new vm.Script(appJs, { filename: 'yinli-app.js' });
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, out, 'utf8');

@@ -15,6 +15,7 @@
 
 ### 变更
 
+- 项目更名为「墨印狸奴 · Yinli Markdown Reader」：显示名从「墨读」改为「墨印狸奴」（顶栏 `.brand-name` / `.brand-sub`、`<title>`、示例文档、落地页与 README），拉丁 handle 与包名改为 `Yinli` / `yinli-markdown-reader`（`package.json`、zip 名、CI artifact、LICENSE 署名、Windows 应用名 / 右键菜单 / 桌面快捷方式同步）；SVG `<mask id>` 改为 `yinliSealMask`；`localStorage` 键迁到 `yinli.*`（`yinli.prefs.v1` / `yinli.recent.v2` / `yinli.progress.v1`），打开旧版留下的 `modu.*` 键时自动迁移并清除；`scripts/verify-build.js` 新增 `verifyNaming()`；品牌板 `docs/logo-preview.png` 与 `docs/screenshot.png` 已按新名重拍。图形标（墨印狸奴印章标）未改。
 - 品牌标识焕新：新 Logo **墨印狸奴** —— 圆角墨印负形刻出中华狸花猫头（额纹 `M`、两颊虎斑、杏仁眼）并点一枚朱砂鼻点。顶栏 `.brand-seal` 改为内联 SVG 印章位（`currentColor` 墨块 + `<mask>` 负形猫首，鼻点跟随 `--accent` 适配三主题，保留 hover 回弹）；favicon 换为 URL 编码静态图标（墨块 `#27231C` + 纸色猫 `#F3EEE3` + 鼻点 `#B23E2A`）；`windows/markdown-viewer.ico` 重出为 16/24/32/48/64/128/256 七帧；新增 `docs/logo.svg` 与品牌板 `docs/logo-preview.png`，README 标题旁展示标志；`docs/screenshot.png` 已按新版式重拍。
 - `scripts/verify-build.js` 新增 `verifyBrandmark()`：断言 favicon / 印章位 / `docs/logo.svg` / ICO 的墨印狸奴不变量。
 
@@ -27,7 +28,7 @@
 
 ### 测试
 
-- 扩展 Playwright 冒烟：侧栏底栏贴底与目录滚动、切版心/切文档、折叠与移动端弹窗焦点、三主题对比度、打印隐藏；最近阅读 DOM 顺序与多视口布局、恢复阅读位置、同名不同路径、4 条折叠/展开、删除焦点、legacy v1 迁移与 HTML 名称安全渲染；Windows 启动器注入后落地页可点击、清空跨落地页持久、`register.ps1` 临时桌面快捷方式参数验证。
+- 扩展 Playwright 冒烟：侧栏底栏贴底与目录滚动、切版心/切文档、折叠与移动端弹窗焦点、三主题对比度、打印隐藏；最近阅读 DOM 顺序与多视口布局、恢复阅读位置、同名不同路径、4 条折叠/展开、删除焦点、legacy v1 迁移与 HTML 名称安全渲染；改名迁移（旧 `modu.prefs.v1` / `modu.recent.v1` / `modu.progress.v1` 迁到 `yinli.*` 并清除旧键）；Windows 启动器注入后落地页可点击、清空跨落地页持久、`register.ps1` 临时桌面快捷方式参数验证。
 
 ## [1.1.0] - 2026-12-26
 
