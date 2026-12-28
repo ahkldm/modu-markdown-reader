@@ -13,8 +13,14 @@
 - 启动器缓存页注入文档时自动写入最近阅读；`register.ps1` 桌面快捷方式改为调用 `mdview.ps1` 无参入口；`mdview.ps1` 无参并带 `-NoOpen` 时输出了 `viewer.html` 路径；`register.ps1` 新增 `-SkipRegistry` / `-DesktopDirectory` 便于测试。
 - 同步重拍 `docs/screenshot.png`，展示侧栏底部常驻文档信息区的新版式。
 
+### 改进
+
+- 启动响应加速（Windows 启动器，`windows/mdview.ps1`）：缓存命中且非空时直接复用已生成的注入页，跳过 3.5 MB 模板读取、5 段 Base64 注入与整串替换以及写盘；未命中改为同目录临时文件 + 原子 `Move`（并发进程已生成非空产物时复用其产物）。热路径改用纯 .NET API（`[IO.Path]` / `[IO.File]` / `Directory.GetFiles` / `[Diagnostics.Process]::Start`），避免 PowerShell 5.1 首次加载 `New-Object`、`Sort-Object`、`Split-Path`、`Join-Path` 等 cmdlet 的初始化开销；缓存超过 60 份时才排序清理。交替 A/B：热启动 `medium.md` 中位 9931.1ms → 482.6ms（6/6 对改善，中位 +9448.5ms）；冷启动五文档配对约 +52–73ms（无退化，输出 sha256 与基线一致；受 PS 5.1 进程启动与系统尾延迟影响，未达预登记 120ms 门槛）。
+- 启动响应加速（Mermaid 延迟执行，`build/template.html`）：Mermaid 库改为 `<script type="text/plain" id="mermaidLib">` 文本载体，首屏不解析/执行；`loadMermaid()` 仅在文档含图表块时创建 `<script>` 注入并记忆 Promise，不含图表的文档不再承担 2.57 MB 首屏 eval。交替 A/B：`readme-real` `contentReady` 571.8ms → 389.9ms（+180.8ms，6/6 对改善）、`medium` 447.4ms → 296.1ms（+155.6ms，6/6）、`gbk` +206ms、`small` +166.4ms（均 6/6）、`heavy` 中位 +29.4ms（5/6，单对最小 −10.3ms，属噪声/未退化）；JS heap 13.9 MB → 12.4 MB；`dist/viewer.html` 3,567,445 B（较基线 −26 B）。见 `docs/adr/0007`。
+
 ### 变更
 
+- `scripts/verify-build.js` 新增 `verifyStartupBudget()`：断言 `#mermaidLib` 为 `type="text/plain"`、首屏无 Mermaid 可执行初始化脚本，并设置 `VIEWER_BASE_BYTES = 3567471` 体积预算（`viewer.html` 不得高于优化前基线）；模板裁剪不承载语义的 HTML 分区注释，仅保留精简依赖声明。
 - 图形标换成 **圆相狸奴**：按用户指定，用「概念 B · 圆相负形猫」原画（1536×1536）作标志。新增 `docs/logo.png`（1024×1024 RGBA 透明母版：环外纸底抠净，环内保留草书墨环、纸色狸花猫首与朱砂鼻点）；顶栏 `.brand-seal` 由 32px 内联 SVG 改为 36px `<img>`（96×96 纸底方标 base64，≤560px 收 30px，保留 hover −7° / 1.07 回弹与按压 .93）；favicon 改为 64×64 纸底方标 base64 PNG；`windows/markdown-viewer.ico` 重出为 16/24/32/48/64/128/256 七帧 RGBA；`docs/logo.svg` 退役删除，README 改挂 `docs/logo.png`；品牌板 `docs/logo-preview.png` 与 `docs/screenshot.png` 已重拍。`--accent` 不再染进标志（见 `docs/adr/0006`，取代 ADR-0001–0004）。
 - `scripts/verify-build.js` 的 `verifyBrandmark()` 改写为位图不变量：内置 `zlib` 极简 PNG 解码，断言 favicon / `.brand-seal` / `docs/logo.png` 为正方形 RGBA PNG、左上角透明、墨环 ≥8%、纸底狸面 ≥10%、朱砂鼻点 ≥2px；`.brand-seal` 须为 `<img>` + base64 PNG 且无 `yinliSealMask` / `seal-nose` 残留；ICO 七帧须 8-bit RGBA；`verifyNaming()` 改为断言 README 挂 `docs/logo.png`。
 - 项目更名为「墨印狸奴 · Yinli Markdown Reader」：显示名从「墨读」改为「墨印狸奴」（顶栏 `.brand-name` / `.brand-sub`、`<title>`、示例文档、落地页与 README），拉丁 handle 与包名改为 `Yinli` / `yinli-markdown-reader`（`package.json`、zip 名、CI artifact、LICENSE 署名、Windows 应用名 / 右键菜单 / 桌面快捷方式同步）；SVG `<mask id>` 改为 `yinliSealMask`；`localStorage` 键迁到 `yinli.*`（`yinli.prefs.v1` / `yinli.recent.v2` / `yinli.progress.v1`），打开旧版留下的 `modu.*` 键时自动迁移并清除；`scripts/verify-build.js` 新增 `verifyNaming()`；品牌板 `docs/logo-preview.png` 与 `docs/screenshot.png` 已按新名重拍。图形标（墨印狸奴印章标）未改。
@@ -30,7 +36,7 @@
 
 ### 测试
 
-- 扩展 Playwright 冒烟：侧栏底栏贴底与目录滚动、切版心/切文档、折叠与移动端弹窗焦点、三主题对比度、打印隐藏；最近阅读 DOM 顺序与多视口布局、恢复阅读位置、同名不同路径、4 条折叠/展开、删除焦点、legacy v1 迁移与 HTML 名称安全渲染；改名迁移（旧 `modu.prefs.v1` / `modu.recent.v1` / `modu.progress.v1` 迁到 `yinli.*` 并清除旧键）；Windows 启动器注入后落地页可点击、清空跨落地页持久、`register.ps1` 临时桌面快捷方式参数验证。
+- 扩展 Playwright 冒烟：侧栏底栏贴底与目录滚动、切版心/切文档、折叠与移动端弹窗焦点、三主题对比度、打印隐藏；最近阅读 DOM 顺序与多视口布局、恢复阅读位置、同名不同路径、4 条折叠/展开、删除焦点、legacy v1 迁移与 HTML 名称安全渲染；改名迁移（旧 `modu.prefs.v1` / `modu.recent.v1` / `modu.progress.v1` 迁到 `yinli.*` 并清除旧键）；Windows 启动器注入后落地页可点击、清空跨落地页持久、`register.ps1` 临时桌面快捷方式参数验证；Mermaid 惰性加载（落地页与非图表文档不加载库，图表文档按需注入渲染）；Windows 启动器缓存命中复用（路径与 mtime 不变）、旧缓存超过 60 份时清理且保留当前文档、文档修改后缓存失效；发布包同目录 `viewer.html` 版式与 `-NoOpen` 注入。
 
 ## [1.1.0] - 2026-12-26
 

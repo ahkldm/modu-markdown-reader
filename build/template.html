@@ -6,7 +6,6 @@
 <meta name="description" content="墨印狸奴（Yinli）—— 在浏览器里把 .md 文件像 PDF 一样打开阅读：自动目录、代码高亮、三种纸色、一键导出 PDF。文档只在本地处理。">
 <title>墨印狸奴 · Yinli Markdown Reader</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
-<!-- 字体使用系统字体栈，不加载任何外部样式或字体文件 -->
 <style id="katexCss">/*__KATEX_CSS__*/</style>
 <style>
 /* ============================================================
@@ -570,7 +569,6 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
 
 <div id="progress" aria-hidden="true"><i id="progressBar"></i></div>
 
-<!-- ===== 顶栏 ===== -->
 <header class="topbar">
   <button type="button" class="icon-btn" id="btnSidebar" aria-label="显示或隐藏目录" title="显示或隐藏目录 (S)">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
@@ -607,7 +605,6 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
   </button>
 </header>
 
-<!-- ===== 侧栏 ===== -->
 <aside id="sidebar" aria-label="文档目录">
   <div class="side-inner">
     <div class="side-head"><span class="side-title">目录</span></div>
@@ -632,11 +629,9 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
 </aside>
 <div id="sideBackdrop" aria-hidden="true"></div>
 
-<!-- ===== 主内容 ===== -->
 <div class="app" id="app">
   <main id="main">
 
-    <!-- 首页 -->
     <section id="landing">
       <div class="hero">
         <div class="hero-copy">
@@ -701,7 +696,6 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
       <footer class="landing-foot">墨印狸奴 · 在浏览器里读 Markdown —— 所有内容只在你的设备上处理</footer>
     </section>
 
-    <!-- 阅读视图 -->
     <article id="reader" data-width="standard" hidden>
       <div class="paper">
         <div id="content" class="markdown-body"></div>
@@ -712,7 +706,6 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
   </main>
 </div>
 
-<!-- ===== 拖拽遮罩 / 回到顶部 / 提示 / 粘贴弹窗 / 输入框 ===== -->
 <div id="dropOverlay" aria-hidden="true">
   <div class="drop-panel">
     <span class="drop-icon" aria-hidden="true">
@@ -759,7 +752,6 @@ body.dragging .drop-panel .drop-icon{animation:drop-bob 1.7s ease-in-out infinit
 <input type="file" id="fileInput" hidden multiple accept=".md,.markdown,.mdown,.mkd,.txt,text/markdown,text/plain">
 <input type="file" id="dirInput" hidden webkitdirectory multiple>
 
-<!-- ===== 内置示例文档 ===== -->
 <script type="text/markdown" id="demoDoc">
 ---
 name: 墨印狸奴 · 使用说明
@@ -869,7 +861,6 @@ flowchart LR
 *把 `.md` 当作一份可以随身携带的 PDF 来读 —— 这就是墨印狸奴想做的事。*
 </script>
 
-<!-- ===== 启动注入（仅本地双击模式由 mdview.ps1 填充；直接打开时为占位符，按首页处理） ===== -->
 <script>
 window.__DOC__ = {
   b64: "__DOC_B64__",
@@ -880,14 +871,13 @@ window.__DOC__ = {
 };
 </script>
 
-<!-- ===== 内联依赖：marked (MIT) + highlight.js (BSD-3-Clause) + KaTeX (MIT) + DOMPurify (Apache-2.0 / MPL-2.0) + Mermaid (MIT) ===== -->
+<!-- deps: marked(MIT) highlight.js(BSD-3-Clause) KaTeX(MIT) DOMPurify(Apache-2.0/MPL-2.0) Mermaid(MIT) -->
 <script>/*__MARKED_JS__*/</script>
 <script>/*__HLJS_JS__*/</script>
 <script>/*__KATEX_JS__*/</script>
 <script>/*__DOMPURIFY_JS__*/</script>
-<script>/*__MERMAID_JS__*/</script>
+<script type="text/plain" id="mermaidLib">/*__MERMAID_JS__*/</script>
 
-<!-- ===== 应用逻辑 ===== -->
 <script>
 (function(){
   'use strict';
@@ -1616,9 +1606,20 @@ window.__DOC__ = {
 
   /* ---------- Mermaid 图表：使用内联渲染库（无外部 CDN 回退） ---------- */
   var mermaidSeq = 0;
+  var mermaidLoad = null;
   function loadMermaid(){
     if(window.mermaid) return Promise.resolve(window.mermaid);
-    return Promise.reject(new Error('Mermaid 未内嵌'));
+    if(mermaidLoad) return mermaidLoad;
+    var h = document.getElementById('mermaidLib');
+    if(!h || !h.textContent) return Promise.reject(new Error('Mermaid 未内嵌'));
+    mermaidLoad = new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      s.textContent = h.textContent;
+      document.head.appendChild(s);
+      if(window.mermaid) resolve(window.mermaid);
+      else { mermaidLoad = null; reject(new Error('Mermaid 加载失败')); }
+    });
+    return mermaidLoad;
   }
   function mermaidFail(box, message){
     if(!box || !box.parentNode) return;

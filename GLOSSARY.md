@@ -1,6 +1,6 @@
 # 墨印狸奴（Yinli Markdown Reader）
 
-一个零依赖、单文件构建的本地 Markdown 阅读器。本词汇表收的是「品牌标（brandmark）与命名」这个上下文里独有的词——改 `build/template.html` 的印章位 / 显示名、`docs/logo.png` 或 `scripts/verify-build.js` 的断言前，先对齐这里的说法。
+一个零依赖、单文件构建的本地 Markdown 阅读器。本词汇表收的是「品牌标、命名与启动性能」这三个上下文里独有的词——改 `build/template.html` 的印章位 / 显示名 / Mermaid 载体、`docs/logo.png`、`windows/mdview.ps1` 或 `scripts/verify-build.js` 的断言前，先对齐这里的说法。
 
 ## 语言（Language）
 
@@ -45,3 +45,14 @@ favicon 与 `windows/markdown-viewer.ico`：不随主题变，都是同一枚 **
 
 **墨滴猫首（已弃方案）**：
 更早的一版标识（曲肩墨滴 + `evenodd` 猫首负形、16px 简化标与 lockup）；只在 ADR 的 Considered Options 与历史分支里出现。
+
+## 启动性能（startup performance）
+
+**缓存命中（cache hit）**：
+`mdview.ps1` 按 `完整路径|文档 mtime ticks|viewer.html mtime ticks` 的 SHA-1 前 10 位在 `%LOCALAPPDATA%\MarkdownViewer\cache` 定位注入页；文件存在且非空时跳过模板读取、5 段注入替换与写盘，直接打开。缓存最多保留 60 份（含当前文档，超过才清理最旧的其余文件），未命中以同目录 tmp + 原子 `Move` 写入（见 `docs/adr/0007`）。
+
+**Mermaid 延迟注入（lazy Mermaid）**：
+`build/template.html` 把 Mermaid 库放在不可执行的文本载体 `<script type="text/plain" id="mermaidLib">` 中，首屏不解析/执行；`loadMermaid()` 仅在文档出现图表块时创建 `<script>` 写入 `textContent` 注入并记忆 Promise，不含图表的文档不加载该库（见 `docs/adr/0007`）。
+
+**启动性能预算（startup budget）**：
+`scripts/verify-build.js` 的 `verifyStartupBudget()` 断言 `#mermaidLib` 为 `text/plain`、首屏无可执行 Mermaid 初始化脚本，且 `viewer.html` ≤ `VIEWER_BASE_BYTES`（3567471 B 基线）；`tests/smoke.spec.js` 另有 Mermaid 惰性加载与启动器缓存复用/清理冒烟。升级内联依赖撑大产物体积时需有意识评估并更新预算。

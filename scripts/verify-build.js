@@ -18,6 +18,8 @@ const outB = path.join(tmpDir, 'viewer.html');
 // 墨环（暗像素）、纸底狸面（亮暖像素）、朱砂鼻点（红像素）、透明角/透明底。
 const EMBLEM = { minInkPct: 8, minPaperPct: 10, minTransparentPct: 1, minRedPx: 2 };
 const ICO_REQUIRED_SIZES = [16, 32, 48, 256];
+// 启动性能预算（见 docs/adr/0007）：Mermaid 首屏不执行，且 viewer.html 体积不得高于优化前基线（db95f63）。
+const VIEWER_BASE_BYTES = 3567471;
 
 function sha256(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -208,6 +210,21 @@ function verifyBrandmark(html) {
   console.log(`brandmark checks ok (圆相狸奴：favicon·印章位·docs/logo·ico ${icoSizes.join('/')})`);
 }
 
+// 启动性能预算：Mermaid 必须以不可执行文本内嵌，首屏不出现可执行 mermaid 脚本；dist 体积不得超过基线。
+function verifyStartupBudget(html) {
+  const holder = html.match(/<script\b[^>]*\bid=["']mermaidLib["'][^>]*>/i);
+  if (!holder) throw new Error('启动性能预算失败：缺少 Mermaid 文本载体（id="mermaidLib"）');
+  if (!/\btype=["']text\/plain["']/i.test(holder[0])) throw new Error('启动性能预算失败：mermaidLib 须为 type="text/plain"（不执行）');
+  if (/<script(?![^>]*\btype=["']text\/plain["'])[^>]*>\s*"use strict";var __esbuild_esm_mermaid=/i.test(html)) {
+    throw new Error('启动性能预算失败：Mermaid 仍在首屏作为可执行脚本内联');
+  }
+  const bytes = Buffer.byteLength(html, 'utf8');
+  if (bytes > VIEWER_BASE_BYTES) {
+    throw new Error(`启动性能预算失败：viewer.html ${bytes} B 超出基线 ${VIEWER_BASE_BYTES} B（+${bytes - VIEWER_BASE_BYTES} B）`);
+  }
+  console.log(`startup budget checks ok (Mermaid 延迟执行；viewer.html ${bytes} B ≤ ${VIEWER_BASE_BYTES} B)`);
+}
+
 try {
   execFileSync(process.execPath, [buildScript, outA], { cwd: repoRoot, stdio: 'inherit' });
   execFileSync(process.execPath, [buildScript, outB], { cwd: repoRoot, stdio: 'inherit' });
@@ -233,6 +250,7 @@ try {
   verifyBrandmark(html);
   verifyNaming(html);
   console.log('naming checks ok (墨印狸奴 · Yinli：title·brand-name·存储键·package)');
+  verifyStartupBudget(html);
 
   console.log('reproducible build ok');
   console.log('sha256=' + hashA);

@@ -14,6 +14,21 @@ const GBK_DOC = path.join(ROOT, 'tests', 'fixtures', 'gbk.md');
 
 const viewerUrl = pathToFileURL(VIEWER).href;
 
+// PowerShell 5.1 重定向 stdout 为控制台 OEM 代码页（中文 Windows 为 GBK），需要按实际编码解码路径。
+function decodePsOutput(buf) {
+  const utf8 = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+  if (!utf8.includes('\uFFFD')) return utf8;
+  return new TextDecoder('gbk').decode(buf);
+}
+
+function runWindowsLauncher(launcher, args, localAppData) {
+  return decodePsOutput(execFileSync(
+    'powershell.exe',
+    ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', launcher, ...args],
+    { env: { ...process.env, LOCALAPPDATA: localAppData }, encoding: 'buffer' }
+  )).trim().split(/\r?\n/).pop().trim();
+}
+
 function trackExternalRequests(page) {
   const external = [];
   page.on('request', req => {
@@ -63,6 +78,30 @@ test('landing page renders demo with KaTeX, Mermaid, TOC, copy buttons and zero 
   await expect(page.locator('.code-copy').first()).toBeVisible();
   await expect(page.locator('#statWidth')).toContainText('WCAG 1.4.8');
   expect(external).toEqual([]);
+});
+
+test('Mermaid library stays inert until a document contains a diagram', async ({ page }) => {
+  await page.goto(viewerUrl);
+  await expect(page.locator('#landing')).toBeVisible();
+  expect(await page.evaluate(() => typeof window.mermaid)).toBe('undefined');
+  const holder = await page.evaluate(() => {
+    const el = document.getElementById('mermaidLib');
+    return el ? { type: el.type, length: el.textContent.length } : null;
+  });
+  expect(holder).not.toBeNull();
+  expect(holder.type).toBe('text/plain');
+  expect(holder.length).toBeGreaterThan(1000000);
+
+  // Non-diagram document: opening it must not evaluate the Mermaid library.
+  await page.locator('#fileInput').setInputFiles(GBK_DOC);
+  await expect(page.locator('#content')).toContainText('中文 GBK 编码测试');
+  expect(await page.evaluate(() => typeof window.mermaid)).toBe('undefined');
+
+  // Diagram document: library is injected on demand and renders the SVG.
+  await page.goto(viewerUrl);
+  await page.locator('#landingDemo').click();
+  await expect(page.locator('#content .mermaid svg').first()).toBeVisible();
+  expect(await page.evaluate(() => typeof window.mermaid)).toBe('object');
 });
 
 test('folder upload: front matter, formula, Mermaid, relative image, TOC and XSS sanitization', async ({ page }) => {
@@ -180,6 +219,74 @@ test('Windows launcher injects raw bytes and base URL, resolving relative image 
     await expect(page.locator('#recentSection')).toBeHidden();
   } finally {
     fs.rmSync(tmpLocal, { recursive: true, force: true });
+  }
+});
+
+test('Windows launcher reuses cached HTML until the document changes and prunes old cache files', async () => {
+  test.skip(process.platform !== 'win32', 'Windows-only launcher');
+  const tmpLocal = fs.mkdtempSync(path.join(os.tmpdir(), 'yinli-cache-'));
+  try {
+    const launcher = path.join(ROOT, 'windows', 'mdview.ps1');
+    const doc = path.join(tmpLocal, '缓存测试.md');
+    fs.writeFileSync(doc, '# 缓存测试\n\n第一版正文。');
+    const run = () => runWindowsLauncher(launcher, [doc, '-NoOpen'], tmpLocal);
+
+    const first = run();
+    expect(fs.existsSync(first)).toBe(true);
+    expect(fs.readFileSync(first, 'utf8')).toContain('window.__DOC__');
+    const mtime1 = fs.statSync(first).mtimeMs;
+    await new Promise(resolve => setTimeout(resolve, 80));
+    const second = run();
+    expect(second).toBe(first);
+    expect(fs.statSync(second).mtimeMs).toBe(mtime1);
+
+    const cacheDir = path.join(tmpLocal, 'MarkdownViewer', 'cache');
+    for (let i = 0; i < 65; i++) {
+      const f = path.join(cacheDir, `old-${String(i).padStart(2, '0')}.html`);
+      fs.writeFileSync(f, '<!doctype html><html>old</html>');
+      const t = new Date(Date.now() - 600000 + i * 1000);
+      fs.utimesSync(f, t, t);
+    }
+    const third = run();
+    expect(third).toBe(first);
+    expect(fs.existsSync(third)).toBe(true);
+    const remaining = fs.readdirSync(cacheDir).filter(n => /\.html$/i.test(n));
+    expect(remaining.length).toBeLessThanOrEqual(60);
+    expect(remaining).toContain(path.basename(first));
+    expect(fs.existsSync(path.join(cacheDir, 'old-00.html'))).toBe(false);
+
+    fs.writeFileSync(doc, '# 缓存测试\n\n第二版正文。');
+    await new Promise(resolve => setTimeout(resolve, 80));
+    const fourth = run();
+    expect(fourth).not.toBe(first);
+    expect(fs.readFileSync(fourth, 'utf8')).not.toBe(fs.readFileSync(first, 'utf8'));
+  } finally {
+    fs.rmSync(tmpLocal, { recursive: true, force: true });
+  }
+});
+
+test('Windows launcher resolves viewer.html next to the script in release layout', async () => {
+  test.skip(process.platform !== 'win32', 'Windows-only launcher');
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yinli-release-'));
+  try {
+    const releaseDir = path.join(tmpRoot, 'release');
+    fs.mkdirSync(releaseDir);
+    const launcher = path.join(releaseDir, 'mdview.ps1');
+    fs.copyFileSync(path.join(ROOT, 'windows', 'mdview.ps1'), launcher);
+    fs.copyFileSync(VIEWER, path.join(releaseDir, 'viewer.html'));
+    const localAppData = path.join(tmpRoot, 'local');
+    const run = args => runWindowsLauncher(launcher, args, localAppData);
+
+    expect(run(['-NoOpen'])).toBe(path.join(releaseDir, 'viewer.html'));
+    const doc = path.join(tmpRoot, '文档.md');
+    fs.writeFileSync(doc, '# 发布包版式\n\n正文。');
+    const out = run([doc, '-NoOpen']);
+    expect(fs.existsSync(out)).toBe(true);
+    const html = fs.readFileSync(out, 'utf8');
+    expect(html).toContain('window.__DOC__');
+    expect(html).not.toContain('__DOC_B64__');
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
 });
 
