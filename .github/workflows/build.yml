@@ -47,6 +47,13 @@ jobs:
           if (-not (Test-Path $sums)) { throw 'SHA256SUMS.txt was not generated' }
           Get-Content $sums
           pwsh -NoProfile -File scripts/clean.ps1
+      - name: Windows PowerShell 5.1 launcher smoke (system Edge)
+        shell: pwsh
+        env:
+          PLAYWRIGHT_CHANNEL: msedge
+        run: |
+          npm ci
+          npx playwright test --project=chromium
       - uses: actions/upload-artifact@v7
         with:
           name: yinli-windows-release

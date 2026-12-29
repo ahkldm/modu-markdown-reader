@@ -82,6 +82,8 @@ npx playwright install chromium firefox webkit
 npm test                           # 3 引擎冒烟测试（Windows 额外运行启动器注入测试）
 ```
 
+性能回归（可选）：`node scripts/bench/ab-launcher.js --baseline <旧 mdview.ps1> --samples 6` 与 `node scripts/bench/ab-page.js --baseline <旧 viewer.html> --samples 6`；交替 A/B 口径与参数见 [scripts/bench/README.md](scripts/bench/README.md)。
+
 `npm run verify` 会输出构建产物的 SHA-256。将 `dist/viewer.html` 复制或通过仓库目录直接使用均可；源码仓库布局下，`windows/mdview.ps1` 与 `windows/register.ps1` 会自动查找 `../dist/viewer.html`。
 
 ### 打包 Windows 发布资产
@@ -122,7 +124,7 @@ yinli-markdown-reader/
 │  ├─ marked.min.js / highlight.min.js / katex.min.js / katex.min.css / purify.min.js / mermaid.min.js
 │  └─ katex-fonts/            # 20 个 woff2（构建时 Base64 内联）
 ├─ windows/                   # 启动器、文件关联、卸载脚本、图标与用户说明
-├─ scripts/                   # 可复现校验、幂等清理、发布打包
+├─ scripts/                   # 可复现校验、幂等清理、发布打包、性能基准（bench/）
 ├─ tests/                     # Playwright 冒烟测试与夹具（含 GBK、XSS、相对图片）
 ├─ docs/                      # ADR、品牌板与截图等文档资源
 ├─ .github/                   # Actions CI 与 Issue 模板

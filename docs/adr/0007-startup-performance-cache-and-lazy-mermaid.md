@@ -29,6 +29,7 @@ Windows 双击 `.md` 的打开耗时由两段叠加：启动器每次都读取 3
 
 - `scripts/verify-build.js` 新增 `verifyStartupBudget(html)`（`VIEWER_BASE_BYTES = 3567471`）：断言 `#mermaidLib` 存在且 `type="text/plain"`；断言首屏不存在可执行的 Mermaid 初始化脚本（负向前瞻排除 `text/plain` 载体）；断言构建产物字节数不超基线。
 - `tests/smoke.spec.js` 新增：Mermaid 惰性加载（落地页、打开非图表 GBK 文档时 `window.mermaid` 未定义；示例文档渲染 SVG 后为 `object`）；启动器缓存复用（80ms 后二次运行路径与 mtime 不变；65 份旧缓存时清到 ≤60 且保留当前文档；改文档后生成不同缓存页）；发布包同目录 `viewer.html` 布局与 `-NoOpen` 注入。
+- 交替 A/B 工具与方法沉淀在 `scripts/bench/`（`ab-launcher.js`、`ab-page.js`、`fixtures/`、`README.md`）；`AGENTS.md` 增加性能改动入口指针。`scripts/verify-build.js` 的 `verifyPowerShellScripts()` 校验 `windows/` 与 `scripts/` 下所有 `.ps1` 为 UTF-8 BOM + CRLF；CI `windows-build` 增加 Windows PowerShell 5.1 + 系统 Edge 的 Chromium 冒烟。
 
 ## Considered Options
 

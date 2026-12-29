@@ -17,6 +17,7 @@
 
 - 启动响应加速（Windows 启动器，`windows/mdview.ps1`）：缓存命中且非空时直接复用已生成的注入页，跳过 3.5 MB 模板读取、5 段 Base64 注入与整串替换以及写盘；未命中改为同目录临时文件 + 原子 `Move`（并发进程已生成非空产物时复用其产物）。热路径改用纯 .NET API（`[IO.Path]` / `[IO.File]` / `Directory.GetFiles` / `[Diagnostics.Process]::Start`），避免 PowerShell 5.1 首次加载 `New-Object`、`Sort-Object`、`Split-Path`、`Join-Path` 等 cmdlet 的初始化开销；缓存超过 60 份时才排序清理。交替 A/B：热启动 `medium.md` 中位 9931.1ms → 482.6ms（6/6 对改善，中位 +9448.5ms）；冷启动五文档配对约 +52–73ms（无退化，输出 sha256 与基线一致；受 PS 5.1 进程启动与系统尾延迟影响，未达预登记 120ms 门槛）。
 - 启动响应加速（Mermaid 延迟执行，`build/template.html`）：Mermaid 库改为 `<script type="text/plain" id="mermaidLib">` 文本载体，首屏不解析/执行；`loadMermaid()` 仅在文档含图表块时创建 `<script>` 注入并记忆 Promise，不含图表的文档不再承担 2.57 MB 首屏 eval。交替 A/B：`readme-real` `contentReady` 571.8ms → 389.9ms（+180.8ms，6/6 对改善）、`medium` 447.4ms → 296.1ms（+155.6ms，6/6）、`gbk` +206ms、`small` +166.4ms（均 6/6）、`heavy` 中位 +29.4ms（5/6，单对最小 −10.3ms，属噪声/未退化）；JS heap 13.9 MB → 12.4 MB；`dist/viewer.html` 3,567,445 B（较基线 −26 B）。见 `docs/adr/0007`。
+- 工程化与基准沉淀：`scripts/verify-build.js` 新增 `verifyPowerShellScripts()`，强制 `windows/` 与 `scripts/` 下所有 `.ps1` 为 UTF-8 BOM + CRLF；GitHub Actions `windows-build` 新增 Windows PowerShell 5.1 + 系统 Edge 的 Chromium 冒烟步骤；交替 A/B 基准工具移入 `scripts/bench/`（`ab-launcher.js`、`ab-page.js`、`common.js`、`fixtures/` 与 `README.md`），`AGENTS.md` 新增性能改动入口指针（`docs/adr/0007` + `scripts/bench/README.md`）。
 
 ### 变更
 

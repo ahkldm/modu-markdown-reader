@@ -210,6 +210,30 @@ function verifyBrandmark(html) {
   console.log(`brandmark checks ok (圆相狸奴：favicon·印章位·docs/logo·ico ${icoSizes.join('/')})`);
 }
 
+// PowerShell 5.1 需要 UTF-8 BOM 才能正确解析含中文的脚本；.gitattributes 约定 *.ps1 为 CRLF（见 CONTRIBUTING.md）。
+function verifyPowerShellScripts() {
+  const files = [];
+  for (const dir of ['windows', 'scripts']) {
+    for (const name of fs.readdirSync(path.join(repoRoot, dir)).sort()) {
+      if (/\.ps1$/i.test(name)) files.push(path.join(repoRoot, dir, name));
+    }
+  }
+  if (!files.length) throw new Error('PowerShell 脚本校验失败：未找到 *.ps1');
+  for (const file of files) {
+    const buf = fs.readFileSync(file);
+    const rel = path.relative(repoRoot, file).replace(/\\/g, '/');
+    if (buf.length < 3 || buf[0] !== 0xEF || buf[1] !== 0xBB || buf[2] !== 0xBF) {
+      throw new Error(`PowerShell 脚本校验失败：${rel} 须为 UTF-8 BOM（PowerShell 5.1 中文兼容）`);
+    }
+    for (let i = 0; i < buf.length; i++) {
+      if (buf[i] === 0x0A && (i === 0 || buf[i - 1] !== 0x0D)) {
+        throw new Error(`PowerShell 脚本校验失败：${rel} 含 LF 行尾，须为 CRLF（.gitattributes）`);
+      }
+    }
+  }
+  console.log(`PowerShell script checks ok (${files.length} 个 .ps1：UTF-8 BOM + CRLF)`);
+}
+
 // 启动性能预算：Mermaid 必须以不可执行文本内嵌，首屏不出现可执行 mermaid 脚本；dist 体积不得超过基线。
 function verifyStartupBudget(html) {
   const holder = html.match(/<script\b[^>]*\bid=["']mermaidLib["'][^>]*>/i);
@@ -250,6 +274,7 @@ try {
   verifyBrandmark(html);
   verifyNaming(html);
   console.log('naming checks ok (墨印狸奴 · Yinli：title·brand-name·存储键·package)');
+  verifyPowerShellScripts();
   verifyStartupBudget(html);
 
   console.log('reproducible build ok');

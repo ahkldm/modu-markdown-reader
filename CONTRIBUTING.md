@@ -29,6 +29,7 @@ npm test                 # Playwright：Chromium / Firefox / WebKit（Windows �
 4. 涉及渲染安全（消毒、Mermaid、KaTeX、链接/图片处理）的改动必须补充或更新 `tests/smoke.spec.js` 中的回归用例。
 5. 不要在仓库、脚本、文档或测试夹具中写入个人路径、真实姓名、邮箱、令牌或本机缓存截图。
 6. 不要提交 `dist/`、`node_modules/`、`test-results/`、`playwright-report/` 等生成物。
+7. `windows/` 与 `scripts/` 下的 PowerShell 脚本必须为 **UTF-8 BOM + CRLF**（PowerShell 5.1 解析中文与 `.gitattributes` 约定）；`npm run verify` 会强制校验。CI 的 `windows-build` 会用系统 Edge 运行 Chromium Playwright 项目，其中包含 Windows PowerShell 5.1 启动器冒烟。
 
 ## 提交与 PR
 
